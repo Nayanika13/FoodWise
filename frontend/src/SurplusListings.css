@@ -969,3 +969,237 @@
 .food-photo-gallery img {
   border-color: #dce7d8 !important;
 }
+.ngo-access-input {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.ngo-access-input label {
+  flex-basis: 100%;
+  color: #173f32;
+  font-weight: 600;
+}
+
+.ngo-access-input input {
+  display: block;
+  visibility: visible;
+  opacity: 1;
+  flex: 1 1 220px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #b9cbbd;
+  border-radius: 10px;
+  background: #fff;
+  color: #202b25;
+}
+
+.ngo-access-input input:focus {
+  outline: 2px solid #2f6b4f;
+  outline-offset: 2px;
+}
+/* FOODWISE — NGO WORKSPACE */
+.fw-workspace .redistribution-panel {
+  --fw-forest: #153f32;
+  --fw-deep: #102f26;
+  --fw-sage: #e3eee3;
+  --fw-amber: #e9ad50;
+  --fw-ink: #202e29;
+  --fw-muted: #617269;
+
+  background: #f7f8f3;
+  border: 1px solid #d9e3d8;
+  border-radius: 24px;
+  padding: clamp(18px, 3vw, 32px);
+  color: var(--fw-ink);
+  box-shadow: 0 12px 36px rgba(20, 53, 40, 0.08);
+}
+
+/* Main page heading */
+.fw-workspace .redistribution-panel > h2 {
+  margin: 0 0 20px;
+  padding: 24px 28px;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #102f26, #245941);
+  color: #fffdf5;
+  font-size: clamp(25px, 3vw, 36px);
+  font-weight: 800;
+  letter-spacing: -1px;
+  border-left: 6px solid var(--fw-amber);
+  box-shadow: 0 8px 20px rgba(16, 47, 38, 0.16);
+}
+
+/* NGO identity strip */
+.fw-workspace .redistribution-panel .ngo-access-panel {
+  background: #e3eee3;
+  border: 1px solid #bfd3bf;
+  border-radius: 14px;
+  padding: 16px 22px;
+  margin-bottom: 24px;
+}
+
+.fw-workspace .redistribution-panel .ngo-access-heading h3 {
+  color: #153f32;
+  font-size: 18px;
+  font-weight: 800;
+  margin: 0 0 4px;
+}
+
+.fw-workspace .redistribution-panel .ngo-access-heading p {
+  color: #52695b;
+  margin: 0;
+}
+
+/* Section headings */
+.fw-workspace .redistribution-panel .fw-section-heading,
+.fw-workspace .redistribution-panel > h3 {
+  border-left: 4px solid var(--fw-amber);
+  padding-left: 14px;
+  margin: 24px 0 16px;
+}
+
+.fw-workspace .redistribution-panel .fw-section-heading h2,
+.fw-workspace .redistribution-panel > h3 {
+  color: var(--fw-forest);
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.fw-workspace .redistribution-panel .fw-section-heading p {
+  color: var(--fw-muted);
+  margin: 5px 0 0;
+}
+
+.fw-workspace .redistribution-panel .fw-data-label {
+  background: var(--fw-forest);
+  color: white;
+  padding: 7px 13px;
+  border-radius: 20px;
+  font-weight: 700;
+}
+
+/* Search and filters */
+.fw-workspace .redistribution-panel .fw-market-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #e9efe6;
+  border: 1px solid #d1dfd0;
+  padding: 16px;
+  border-radius: 14px;
+  margin-bottom: 22px;
+}
+
+.fw-workspace .redistribution-panel .fw-market-filters input,
+.fw-workspace .redistribution-panel .fw-market-filters select {
+  flex: 1 1 180px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #b7cbb8;
+  border-radius: 9px;
+  background: #fffef9;
+  color: #203c2e;
+  font: inherit;
+}
+
+/* Listing cards */
+.fw-workspace .redistribution-panel .redistribution-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.fw-workspace .redistribution-panel .card {
+  background: #fffef9;
+  border: 1px solid #d2dfd0;
+  border-top: 4px solid #245941;
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 6px 18px rgba(22, 60, 43, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fw-workspace .redistribution-panel .card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(22, 60, 43, 0.15);
+}
+
+.fw-workspace .redistribution-panel .food-card-heading h4 {
+  color: #153f32;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.fw-workspace .redistribution-panel .food-card-source {
+  color: #617269;
+}
+
+.fw-workspace .redistribution-panel .food-card-quantity {
+  background: #e3eee3;
+  border-radius: 9px;
+  padding: 12px 14px;
+  margin: 14px 0;
+}
+
+.fw-workspace .redistribution-panel .food-card-quantity strong {
+  color: #153f32;
+}
+
+/* Primary actions */
+.fw-workspace .redistribution-panel .card > button:not(.food-photo-trigger),
+.fw-workspace .redistribution-panel .redistribution-modal-footer button {
+  background: #153f32;
+  color: #fff;
+  border: 1px solid #153f32;
+  border-radius: 9px;
+  padding: 11px 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fw-workspace .redistribution-panel .card > button:not(.food-photo-trigger):hover,
+.fw-workspace .redistribution-panel .redistribution-modal-footer button:hover {
+  background: #245941;
+  box-shadow: 0 4px 12px rgba(21, 63, 50, 0.2);
+}
+
+.fw-workspace .redistribution-panel .pickup-action-link {
+  color: #17533d;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+/* Empty states */
+.fw-workspace .redistribution-panel .fw-empty-state {
+  background: #e7efe5;
+  border: 1px dashed #a9c3aa;
+  border-radius: 14px;
+  padding: 24px;
+  color: #365b43;
+}
+
+/* Keyboard accessibility */
+.fw-workspace .redistribution-panel button:focus-visible,
+.fw-workspace .redistribution-panel input:focus-visible,
+.fw-workspace .redistribution-panel select:focus-visible,
+.fw-workspace .redistribution-panel a:focus-visible {
+  outline: 3px solid #d99b35;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .fw-workspace .redistribution-panel {
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  .fw-workspace .redistribution-panel > h2 {
+    padding: 18px;
+  }
+
+  .fw-workspace .redistribution-panel .redistribution-cards {
+    grid-template-columns: 1fr;
+  }
+}

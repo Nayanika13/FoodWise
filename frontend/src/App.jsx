@@ -278,9 +278,32 @@ export default function App() {
     if (active === "Inventory") return <RetailInventory />;
     if (active === "Expiry Tracking") return <RetailInventory expiryOnly />;
 
-    if (["Marketplace", "Claims", "Collections"].includes(active)) {
-      return <Redistribution />;
-    }
+  if (active === "Marketplace") {
+  return (
+    <Redistribution
+      view="marketplace"
+      institution={institution}
+    />
+  );
+}
+
+if (active === "Claims") {
+  return (
+    <Redistribution
+      view="claims"
+      institution={institution}
+    />
+  );
+}
+
+if (active === "Collections") {
+  return (
+    <Redistribution
+      view="collections"
+      institution={institution}
+    />
+  );
+}
 
     return (
       <section className="fw-card">
