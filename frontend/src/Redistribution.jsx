@@ -189,6 +189,27 @@ export default function Redistribution() {
   const [busy, setBusy] = useState(false);
   const [selectedFood, setSelectedFood] = useState(null);
   const [confirmFood, setConfirmFood] = useState(null);
+  const [search, setSearch] = useState("");
+const [sourceFilter, setSourceFilter] = useState("all");
+const [typeFilter, setTypeFilter] = useState("all");
+
+const filteredAvailable = available.filter((food) => {
+  const term = search.trim().toLowerCase();
+
+  const matchesSearch =
+    !term ||
+    `${food.foodName || ""} ${food.sourceName || ""}`
+      .toLowerCase()
+      .includes(term);
+
+  const matchesSource =
+    sourceFilter === "all" || food.sourceType === sourceFilter;
+
+  const matchesType =
+    typeFilter === "all" || food.foodType === typeFilter;
+
+  return matchesSearch && matchesSource && matchesType;
+});
 
   async function loadListings() {
     try {
@@ -358,12 +379,57 @@ useEffect(() => {
 
       {message && <p role="status">{message}</p>}
 
-      <h3>Available Food</h3>
+      <div className="fw-section-heading">
+  <div>
+    <h2>Available Food</h2>
+    <p>Discover surplus food ready for redistribution.</p>
+  </div>
+  <span className="fw-data-label">
+    {filteredAvailable.length} listings
+  </span>
+</div>
 
-      {available.length === 0 && <p>No available listings.</p>}
+<div className="fw-market-filters">
+  <input
+    type="search"
+    aria-label="Search food listings"
+    placeholder="Search food or provider..."
+    value={search}
+    onChange={(e) => setSearch(e.target.value)}
+  />
 
+  <select
+    aria-label="Filter by source"
+    value={sourceFilter}
+    onChange={(e) => setSourceFilter(e.target.value)}
+  >
+    <option value="all">All sources</option>
+    <option value="mess">Mess</option>
+    <option value="caterer">Caterer</option>
+    <option value="retailer">Retailer</option>
+  </select>
+
+  <select
+    aria-label="Filter by food type"
+    value={typeFilter}
+    onChange={(e) => setTypeFilter(e.target.value)}
+  >
+    <option value="all">All food types</option>
+    <option value="veg">Vegetarian</option>
+    <option value="non-veg">Non-vegetarian</option>
+    <option value="vegan">Vegan</option>
+    <option value="other">Other</option>
+  </select>
+</div>
+
+{filteredAvailable.length === 0 && (
+  <div className="fw-empty-state">
+    <h3>No matching listings</h3>
+    <p>Try a different search or change your filters.</p>
+  </div>
+)}
       <div className="redistribution-cards">
-        {available.map((food) => (
+      {filteredAvailable.map((food) => (
           <div
             className="card"
             key={food._id}

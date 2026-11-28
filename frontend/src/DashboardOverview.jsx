@@ -121,7 +121,46 @@ export default function DashboardOverview({
           </article>
         ))}
       </div>
+       <section className="fw-chart-container">
+  <div className="fw-section-heading">
+    <div>
+      <h2>Listing activity</h2>
+      <p>Live status distribution</p>
+    </div>
+    <span className="fw-data-label">Live data</span>
+  </div>
 
+  {summary ? (
+    <div className="fw-activity-chart">
+      {metrics.map(({ key, label }) => {
+        const value = Number(summary[key] ?? 0);
+        const total = metrics.reduce(
+          (sum, item) => sum + Number(summary[item.key] ?? 0),
+          0
+        );
+
+        return (
+          <div className="fw-chart-row" key={key}>
+            <div className="fw-chart-label">
+              <span>{label}</span>
+              <strong>{value}</strong>
+            </div>
+            <div className="fw-chart-track">
+              <div
+                className={`fw-chart-bar ${key}`}
+                style={{
+                  width: `${total ? (value / total) * 100 : 0}%`
+                }}
+              />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  ) : (
+    <p>{loading ? "Loading activity..." : "No activity data available."}</p>
+  )}
+</section>
       <section className="fw-dashboard-section">
         <h2>Explore your workspace</h2>
         <p>Quick access to your available tools</p>
