@@ -29,6 +29,9 @@ const upload = multer({
 });
 
 const router = express.Router();
+const requireAuth = require("../middleware/requireAuth");
+
+router.use(requireAuth);
 // Create a food listing with up to 5 photos
 router.post("/", (req, res) => {
   upload.array("photo", 5)(req, res, async (uploadError) => {
@@ -84,19 +87,29 @@ if (sourceType === "retailer") {
       const photoUrls = files.map(
         (file) => `/uploads/${file.filename}`
       );
+     if (!["Provider", "Retailer"].includes(req.institution.role)) {
+  throw new Error("Only providers and retailers can create listings.");
+}
 
+if (
+  (req.institution.role === "Retailer" && sourceType !== "retailer") ||
+  (req.institution.role === "Provider" && sourceType === "retailer")
+) {
+  throw new Error("Invalid source type for this institution.");
+}
       const listing = await FoodListing.create({
-        foodName,
-        quantity,
-        unit,
-        sourceType,
-        sourceName,
-        expiryAt,
-        cookedAt,
-        foodType,
-        pickupAddress,
-        contactName,
-        contactPhone,
+  foodName,
+  quantity,
+  unit,
+  sourceType,
+  institutionId: req.institution._id,
+  sourceName: req.institution.institutionName,
+  expiryAt,
+  cookedAt,
+  foodType,
+  pickupAddress: req.institution.address,
+  contactName: req.institution.contactName,
+  contactPhone: req.institution.contactPhone,
                 retailOfferType:
           sourceType === "retailer"
             ? retailOfferType
@@ -156,6 +169,31 @@ router.get("/summary", async (req, res) => {
 });
 
 // Retrieve available food listings
+// Get listings belonging to the logged-in institution
+router.get("/mine", async (req, res) => {
+  try {
+    if (
+      !["Provider", "Retailer"].includes(
+        req.institution.role
+      )
+    ) {
+      return res.status(403).json({
+        message: "Access denied"
+      });
+    }
+
+    const listings = await FoodListing.find({
+      institutionId: req.institution._id
+    }).sort({ createdAt: -1 });
+
+    return res.status(200).json(listings);
+  } catch (error) {
+    return res.status(500).json({
+      message: "Failed to fetch institution listings",
+      error: error.message
+    });
+  }
+});
 router.get("/", async (req, res) => {
   try {
     const listings = await FoodListing.find({
@@ -171,117 +209,116 @@ router.get("/", async (req, res) => {
 // Reserve an available listing for an NGO
 router.patch("/:id/reserve", async (req, res) => {
   try {
-    const { ngoName } = req.body;
-
-    if (
-      typeof ngoName !== "string" ||
-      !ngoName.trim()
-    ) {
-      return res.status(400).json({
-        error: "NGO name is required",
+    if (req.institution.role !== "NGO") {
+      return res.status(403).json({
+        error: "Only NGOs can reserve listings"
       });
     }
 
-    if (!/^[a-fA-F0-9]{24}$/.test(req.params.id)) {
-      return res.status(400).json({
-        error: "Invalid listing ID",
-      });
-    }
-
-    const listing = await FoodListing.findOneAndUpdate(
-      {
-        _id: req.params.id,
-        status: "available",
-        expiryAt: { $gt: new Date() },
-      },
-      {
-        $set: {
-          status: "reserved",
-          reservedBy: ngoName.trim(),
-          reservedAt: new Date(),
-        },
-      },
-      {
-        new: true,
-        runValidators: true,
-      }
-    );
-
-    if (!listing) {
-      return res.status(409).json({
-        error: "Listing is unavailable, expired, or already reserved",
-      });
-    }
-
-    return res.json(listing);
-  } catch (error) {
-    return res.status(500).json({
-      error: "Unable to reserve listing",
-    });
-  }
-});
-// Mark a reserved food listing as collected
-router.patch("/:id/collect", async (req, res) => {
-  try {
     const { id } = req.params;
 
     if (!/^[a-fA-F0-9]{24}$/.test(id)) {
       return res.status(400).json({
-        message: "Invalid listing ID"
+        error: "Invalid listing ID"
       });
     }
 
     const listing = await FoodListing.findOneAndUpdate(
       {
         _id: id,
-        status: "reserved"
+        status: "available",
+        expiryAt: { $gt: new Date() }
       },
       {
-        $set: { status: "collected" }
+        $set: {
+          status: "reserved",
+          reservedBy: req.institution.institutionName,
+          reservedByInstitutionId: req.institution._id,
+          reservedAt: new Date()
+        }
       },
-      {
-        new: true,
-        runValidators: true
-      }
+      { new: true, runValidators: true }
     );
 
     if (!listing) {
       return res.status(409).json({
-        message: "Listing is not reserved or was already collected"
+        error: "Listing unavailable, expired or already reserved"
       });
     }
 
-    return res.status(200).json({
-      message: "Food collected successfully",
-      listing
-    });
-  } catch (error) {
+    return res.json(listing);
+  } catch {
     return res.status(500).json({
-      message: "Failed to collect listing",
-      error: error.message
+      error: "Unable to reserve listing"
     });
   }
 });
+
+// Collect the NGO's own reservation
+router.patch("/:id/collect", async (req, res) => {
+  try {
+    if (req.institution.role !== "NGO") {
+      return res.status(403).json({
+        error: "Only NGOs can collect listings"
+      });
+    }
+
+    const { id } = req.params;
+
+    if (!/^[a-fA-F0-9]{24}$/.test(id)) {
+      return res.status(400).json({
+        error: "Invalid listing ID"
+      });
+    }
+
+    const listing = await FoodListing.findOneAndUpdate(
+      {
+        _id: id,
+        status: "reserved",
+        reservedByInstitutionId: req.institution._id
+      },
+      { $set: { status: "collected" } },
+      { new: true, runValidators: true }
+    );
+
+    if (!listing) {
+      return res.status(409).json({
+        error: "Reservation not found or already collected"
+      });
+    }
+
+    return res.json({
+      message: "Food collected successfully",
+      listing
+    });
+  } catch {
+    return res.status(500).json({
+      error: "Failed to collect listing"
+    });
+  }
+});
+
+// Get this NGO's reservations
 router.get("/reserved", async (req, res) => {
   try {
-    const { ngoName } = req.query;
-
-    if (typeof ngoName !== "string" || !ngoName.trim()) {
-      return res.status(400).json({
-        message: "NGO name is required"
+    if (req.institution.role !== "NGO") {
+      return res.status(403).json({
+        error: "Only NGOs can access reservations"
       });
     }
 
     const listings = await FoodListing.find({
       status: "reserved",
-      reservedBy: ngoName.trim()
+      reservedByInstitutionId: req.institution._id
     }).sort({ reservedAt: -1 });
 
     return res.json(listings);
-  } catch (error) {
+  } catch {
     return res.status(500).json({
-      message: "Failed to fetch reserved listings"
+      error: "Failed to fetch reserved listings"
     });
   }
 });
+
+
 module.exports = router;

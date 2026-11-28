@@ -1,346 +1,343 @@
-import { useEffect, useState } from "react";
-import SurplusListings from "./SurplusListings";
-import Redistribution from "./Redistribution";
-import "./App.css";
+import { useState } from "react";
 import {
-  LayoutDashboard,
-  ChartNoAxesCombined,
-  ClipboardList,
-  HandHeart,
-  Store,
-  ChartPie,
-  Menu,
-  ArrowRight,
-  Sprout
+  ArrowRight, ChartNoAxesCombined, ClipboardList,
+  HandHeart, LayoutDashboard, LogOut, Menu,
+  PackageCheck, Sprout, Store, Users, X
 } from "lucide-react";
 
-const modules = [
-  { name: "Dashboard", icon: LayoutDashboard, desc: "Your food-waste prevention overview" },
-  { name: "Forecasting", icon: ChartNoAxesCombined, desc: "Plan demand and prevent surplus" },
-  { name: "Surplus Listings", icon: ClipboardList, desc: "Create and manage surplus food listings" },
-  { name: "Redistribution", icon: HandHeart, desc: "Connect surplus food with NGOs" },
-  { name: "Retail Partners", icon: Store, desc: "Manage near-expiry retail opportunities" },
-  { name: "Impact Analytics", icon: ChartPie, desc: "Track food recovery and prevention impact" },
-];
+import AccessScreen from "./AccessScreen";
+import SurplusListings from "./SurplusListings";
+import RetailInventory from "./RetailInventory";
+import Redistribution from "./Redistribution";
+import DashboardOverview from "./DashboardOverview";
+import "./App.css";
 
-function App() {
-  const [active, setActive] = useState("Dashboard");
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [health, setHealth] = useState("checking");
-const [summary, setSummary] = useState(null);
-const [listingsError, setListingsError] = useState(false);
-const [refreshKey, setRefreshKey] = useState(0);
-const [refreshing, setRefreshing] = useState(false);
-const [lastUpdated, setLastUpdated] = useState(null);
+const modules = {
+  Provider: [
+    "Dashboard", "Meal Records", "Surplus Listings", "Forecasting"
+  ],
+  Retail: [
+    "Dashboard", "Inventory", "Expiry Tracking", "Surplus Listings"
+  ],
+  NGO: [
+    "Dashboard", "Marketplace", "Claims", "Collections"
+  ]
+};
 
-// Fetch dashboard summary
-useEffect(() => {
-  if (active !== "Dashboard") return;
+const icons = {
+  Dashboard: LayoutDashboard,
+  "Meal Records": ClipboardList,
+  "Surplus Listings": HandHeart,
+  Forecasting: ChartNoAxesCombined,
+  Inventory: Store,
+  "Expiry Tracking": ClipboardList,
+  Marketplace: Store,
+  Claims: HandHeart,
+  Collections: PackageCheck
+};
 
-  let cancelled = false;
+function readSession() {
+  try {
+    const token = sessionStorage.getItem("foodwiseToken");
+    const institution = JSON.parse(
+      sessionStorage.getItem("foodwiseInstitution") || "null"
+    );
 
-  async function loadSummary() {
-      setRefreshing(true);
-    setListingsError(false);
+    if (!token || !institution) return null;
 
-    try {
-      const response = await fetch(
-        "http://localhost:5000/api/listings/summary"
-      );
+    const role =
+      institution.role === "Retailer" ? "Retail" : institution.role;
 
-      if (!response.ok) {
-        throw new Error("Summary failed");
-      }
+    return modules[role] ? { institution, role } : null;
+  } catch {
+    return null;
+  }
+}
 
-      const data = await response.json();
+function Landing({ navigate }) {
+  const [selected, setSelected] = useState(0);
 
-      if (!cancelled) {
-        setSummary(data);
-        setLastUpdated(new Date().toLocaleTimeString());
-      }
-    } catch (error) {
-      console.error("Dashboard summary error:", error);
-
-      if (!cancelled) {
-        setListingsError(true);
-      }
-    } finally {
-      if (!cancelled) {
-        setRefreshing(false);
-      }
+  const stages = [
+    {
+      name: "Forecast", label: "Prevent",
+      color: "forecast", icon: ChartNoAxesCombined,
+      title: "Anticipate surplus",
+      description: "Identify potential excess food before it becomes waste.",
+      metric: "Demand intelligence"
+    },
+    {
+      name: "List", label: "Connect",
+      color: "listing", icon: ClipboardList,
+      title: "Make surplus visible",
+      description: "Publish quantities, expiry dates, photos and pickup details.",
+      metric: "Surplus inventory"
+    },
+    {
+      name: "Redistribute", label: "Recover",
+      color: "recovery", icon: HandHeart,
+      title: "Coordinate recovery",
+      description: "Help NGOs discover, reserve and collect available food.",
+      metric: "NGO coordination"
     }
-  }
+  ];
 
-  loadSummary();
-
-  return () => {
-    cancelled = true;
-  };
-}, [active, refreshKey]);
-
-
-// Check backend connection
-useEffect(() => {
-  let cancelled = false;
-
-  async function checkHealth() {
-    try {
-      const response = await fetch(
-        "http://localhost:5000/api/health"
-      );
-
-      if (!response.ok) {
-        throw new Error("Backend offline");
-      }
-
-      if (!cancelled) setHealth("online");
-    } catch {
-      if (!cancelled) setHealth("offline");
+  const partners = [
+    {
+      title: "Food providers", icon: Users, color: "forecast",
+      description: "Manage food records and surplus."
+    },
+    {
+      title: "Retailers", icon: Store, color: "listing",
+      description: "Track inventory, expiry and offers."
+    },
+    {
+      title: "NGOs", icon: HandHeart, color: "recovery",
+      description: "Discover, reserve and collect food."
     }
-  }
+  ];
 
-  checkHealth();
-
-  const interval = setInterval(checkHealth, 30000);
-
-  return () => {
-    cancelled = true;
-    clearInterval(interval);
-  };
-}, []);
- 
-  function navigate(page) {
-    setActive(page);
-    setMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  const current = modules.find((item) => item.name === active);
+  const current = stages[selected];
+  const StageIcon = current.icon;
 
   return (
-    <div className="app-shell">
-      {menuOpen && (
-        <button
-          className="sidebar-overlay"
-          aria-label="Close navigation"
-          onClick={() => setMenuOpen(false)}
-        />
-      )}
-
-      <aside className={`sidebar ${menuOpen ? "sidebar--open" : ""}`}>
-        <div className="brand">
-          <div className="brand-mark" aria-hidden="true">F</div>
-          <div>
-            <div className="brand-name">FoodWise</div>
-            <div className="brand-caption">PREVENTION TO RECOVERY</div>
-          </div>
+    <div className="fw-public">
+      <header className="fw-header">
+        <div className="fw-brand">
+          <span className="fw-logo"><Sprout size={25} /></span>
+          <span>
+            FoodWise
+            <small>FOOD INTELLIGENCE</small>
+          </span>
         </div>
 
-        <div className="nav-caption">WORKSPACE</div>
-        <nav aria-label="Main navigation">
-          {modules.map((item) => (
-            <button
-              key={item.name}
-              className={`nav-item ${active === item.name ? "nav-item--active" : ""}`}
-              onClick={() => navigate(item.name)}
-              aria-current={active === item.name ? "page" : undefined}
-            >
-             <span className="nav-icon" aria-hidden="true">
-  <item.icon size={20} strokeWidth={1.8} />
-</span>
-              {item.name}
-            </button>
-          ))}
-        </nav>
-
-        <div className="sidebar-footer">
-          <span className={`health-dot health-dot--${health}`} />
-          <div>
-            <strong>System status</strong>
-            <small>
-              {health === "online" ? "Backend connected" :
-               health === "offline" ? "Backend offline" : "Checking connection"}
-            </small>
-          </div>
-        </div>
-      </aside>
-
-      <main className="main-area">
-        <header className="topbar">
-          <button
-            className="menu-toggle"
-            aria-label="Open navigation"
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen(!menuOpen)}
-          >
-            <Menu size={22} />
+        <div className="fw-actions">
+          <button className="fw-outline" onClick={() => navigate("Login")}>
+            Log in
           </button>
-          <div>
-            <span className="topbar-label">FoodWise workspace</span>
-            <div className="breadcrumb">Workspace / {active}</div>
-          </div>
-          <span className="workspace-pill">Food waste ecosystem</span>
-        </header>
-
-        <div className="page-content">
-          {active === "Dashboard" ? (
-            <>
-              <section className="dashboard-hero">
-                <div className="hero-content">
-                  <span className="hero-eyebrow">FOODWISE • OPERATIONS</span>
-                  <h1>Less waste.<br />More impact.</h1>
-                  <p>
-                    Prevent surplus, redistribute food and connect partners
-                    through one intelligent ecosystem.
-                  </p>
-                  <button
-                    className="hero-button"
-                    onClick={() => navigate("Surplus Listings")}
-                  >
-                    Explore surplus listings <span aria-hidden="true">→</span>
-                  </button>
-                </div>
-                <div className="hero-art" aria-hidden="true">
-                  <div className="orbit orbit-outer" />
-                  <div className="orbit orbit-inner" />
-                <div className="hero-symbol">
-  <Sprout size={105} strokeWidth={1.2} />
-</div>
-                  <span className="orbit-dot" />
-                </div>
-              </section>
-
-              <div className="section-heading">
-                <div>
-                  <p className="section-kicker">WORKSPACE</p>
-                  <h2>Explore modules</h2>
-                </div>
-                <span className="module-count">6 modules</span>
-              </div>
-
-              <div className="module-grid">
-                {modules.filter((item) => item.name !== "Dashboard").map((item) => (
-                  <button
-                    key={item.name}
-                    className="module-card"
-                    onClick={() => navigate(item.name)}
-                  >
-                    <span className="module-icon" aria-hidden="true"><item.icon size={20} strokeWidth={1.8} /></span>
-                <strong>{item.name}</strong>
-<span className={
-  ["Surplus Listings", "Redistribution"].includes(item.name)
-    ? "module-status module-status--ready"
-    : "module-status module-status--planned"
-}>
-  {["Surplus Listings", "Redistribution"].includes(item.name)
-    ? "Available"
-    : "Planned"}
-</span>
-                    <span className="module-description">{item.desc}</span>
-                    <span className="module-link">Open module →</span>
-                  </button>
-                ))}
-              </div>
-            </>
-          ) : active === "Surplus Listings" ? (
-            <>
-              <div className="page-heading">
-                <p className="section-kicker">FOOD RECOVERY</p>
-                <h1>Surplus Listings</h1>
-                <p>{current.desc}</p>
-              </div>
-              <SurplusListings />
-            </>
-          ) : active === "Redistribution" ? (
-            <>
-              <div className="page-heading">
-                <p className="section-kicker">FOOD RECOVERY</p>
-                <h1>Redistribution</h1>
-                <p>{current.desc}</p>
-              </div>
-              <Redistribution />
-            </>
-          ) : (
-            <>
-              <div className="page-heading">
-                <p className="section-kicker">FOODWISE WORKSPACE</p>
-                <h1>{active}</h1>
-                <p>{current.desc}</p>
-              </div>
-              <section className="preview-panel">
-                <span className="module-icon" aria-hidden="true"><current.icon size={24} strokeWidth={1.8} /></span>
-                <h2>{active}</h2>
-                <p>
-                  This module is planned for a later development stage.
-                  Its live data and workflows are not yet available.
-                </p>
-                <button className="back-button" onClick={() => navigate("Dashboard")}>
-                  Return to dashboard
-                </button>
-          
-              </section>
-            </>
-          )}
-
-        {active === "Dashboard" && (
-  <>
-    <div className="overview-heading">
-      <div>
-        <p className="section-kicker">LIVE OPERATIONS</p>
-        <h2>Listings overview</h2>
-        <p className="last-updated">
-  {lastUpdated
-    ? `Last updated: ${lastUpdated}`
-    : "Waiting for data..."}
-</p>
-      </div>
-<button
-  type="button"
-  className="overview-label overview-refresh"
-  onClick={() => setRefreshKey((key) => key + 1)}
-  disabled={refreshing}
->
-  {refreshing ? "Refreshing..." : "Refresh data"}
-</button>
-    </div>
-
-    <div className="dashboard-metrics">
-      {[
-        { label: "Available", value: summary?.available },
-        { label: "Reserved", value: summary?.reserved },
-        { label: "Collected", value: summary?.collected }
-      ].map((item) => (
-        <section
-          key={item.label}
-          className="preview-panel metric-card"
-        >
-          <p className="section-kicker">{item.label}</p>
-
-          <h2>
-            {listingsError
-              ? "Error"
-              : item.value ?? "Loading..."}
-          </h2>
-
-          <p>Food listings</p>
-        </section>
-      ))}
-    </div>
-
-    <button
-      type="button"
-      className="live-listings-button"
-      onClick={() => navigate("Redistribution")}
-    >
-      View available food
-      <ArrowRight size={17} />
-    </button>
-  </>
-)}
+          <button className="fw-primary" onClick={() => navigate("Register")}>
+            Sign up <ArrowRight size={17} />
+          </button>
         </div>
+      </header>
+
+      <main className="fw-container">
+        <section className="fw-hero">
+          <div className="fw-hero-copy">
+            <span className="fw-eyebrow">
+              <Sprout size={15} /> SMARTER FOOD ECOSYSTEM
+            </span>
+            <h1>Food saved.<br /><em>Impact multiplied.</em></h1>
+            <p>
+              Forecast, manage and redistribute surplus food across
+              providers, retailers and NGOs.
+            </p>
+            <button
+              className="fw-primary"
+              onClick={() => navigate("Register")}
+            >
+              Explore your workspace <ArrowRight size={18} />
+            </button>
+          </div>
+
+          <div className="fw-journey">
+            <div className="fw-journey-top">
+              <span className="fw-journey-mark"><Sprout size={23} /></span>
+              <span>THE FOODWISE LOOP</span>
+            </div>
+            <h2>From surplus to impact</h2>
+
+            <div className="fw-stage-tabs">
+              {stages.map((stage, index) => {
+                const Icon = stage.icon;
+                return (
+                  <button
+                    key={stage.name}
+                    className={`fw-stage fw-${stage.color} ${
+                      selected === index ? "fw-stage-active" : ""
+                    }`}
+                    aria-pressed={selected === index}
+                    onClick={() => setSelected(index)}
+                  >
+                    <Icon size={19} /> {stage.name}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className={`fw-stage-detail fw-${current.color}`}>
+              <span className="fw-detail-icon"><StageIcon size={27} /></span>
+              <div>
+                <span className="fw-detail-label">{current.label}</span>
+                <h3>{current.title}</h3>
+                <p>{current.description}</p>
+                <span className="fw-detail-metric">{current.metric}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="fw-section">
+          <span className="fw-kicker">YOUR WORKSPACE</span>
+          <h2>Built for every partner</h2>
+          <div className="fw-grid">
+            {partners.map(partner => {
+              const Icon = partner.icon;
+              return (
+                <article
+                  key={partner.title}
+                  className={`fw-card fw-${partner.color}`}
+                >
+                  <span className="fw-partner-icon"><Icon size={25} /></span>
+                  <h3>{partner.title}</h3>
+                  <p>{partner.description}</p>
+                </article>
+              );
+            })}
+          </div>
+        </section>
       </main>
+
+      <footer className="fw-footer">
+        <div>
+          <h2>Ready to make an impact?</h2>
+          <p>Select your institution workspace to get started.</p>
+        </div>
+        <div className="fw-actions">
+          <button className="fw-outline" onClick={() => navigate("Login")}>
+            Log in
+          </button>
+          <button className="fw-primary" onClick={() => navigate("Register")}>
+            Sign up <ArrowRight size={17} />
+          </button>
+        </div>
+      </footer>
     </div>
   );
 }
 
-export default App;
+export default function App() {
+  const [session, setSession] = useState(readSession);
+  const [screen, setScreen] = useState("Landing");
+  const [active, setActive] = useState("Dashboard");
+  const [menu, setMenu] = useState(false);
+
+  function navigate(page) {
+    if (page === "Dashboard") {
+      const current = readSession();
+      if (current) {
+        setSession(current);
+        setActive("Dashboard");
+        setMenu(false);
+      }
+    } else {
+      setScreen(page);
+    }
+  }
+
+  function logout() {
+    sessionStorage.removeItem("foodwiseToken");
+    sessionStorage.removeItem("foodwiseInstitution");
+    setSession(null);
+    setScreen("Landing");
+    setActive("Dashboard");
+    setMenu(false);
+  }
+
+  if (!session) {
+    if (screen === "Landing") {
+      return <Landing navigate={navigate} />;
+    }
+
+    return (
+      <AccessScreen
+        key={screen}
+        mode={screen}
+        role="Provider"
+        setRole={() => {}}
+        navigate={navigate}
+      />
+    );
+  }
+
+  const { institution, role } = session;
+  const pages = modules[role];
+
+  function content() {
+    if (active === "Dashboard") {
+      return (
+        <DashboardOverview
+          institution={institution}
+          role={role}
+          modules={pages}
+          setActive={setActive}
+        />
+      );
+    }
+
+    if (active === "Surplus Listings") return <SurplusListings />;
+    if (active === "Inventory") return <RetailInventory />;
+    if (active === "Expiry Tracking") return <RetailInventory expiryOnly />;
+
+    if (["Marketplace", "Claims", "Collections"].includes(active)) {
+      return <Redistribution />;
+    }
+
+    return (
+      <section className="fw-card">
+        <h2>{active}</h2>
+        <p>This module is being prepared for your workspace.</p>
+      </section>
+    );
+  }
+
+  return (
+    <div className="fw-workspace">
+      <aside className={`fw-sidebar ${menu ? "fw-sidebar-open" : ""}`}>
+        <div className="fw-brand">
+          <span className="fw-logo"><Sprout size={25} /></span>
+          <span>
+            FoodWise
+            <small>FOOD INTELLIGENCE</small>
+          </span>
+        </div>
+
+        <small>{role.toUpperCase()} WORKSPACE</small>
+
+        {pages.map(page => {
+          const Icon = icons[page] || LayoutDashboard;
+          return (
+            <button
+              key={page}
+              className={`fw-nav ${active === page ? "fw-nav-active" : ""}`}
+              onClick={() => {
+                setActive(page);
+                setMenu(false);
+              }}
+            >
+              <Icon size={19} /> {page}
+            </button>
+          );
+        })}
+
+        <button className="fw-nav" onClick={logout}>
+          <LogOut size={19} /> Log out
+        </button>
+      </aside>
+
+      <main className="fw-work-main">
+        <header className="fw-work-header">
+          <button
+            className="fw-menu"
+            onClick={() => setMenu(!menu)}
+            aria-label="Toggle workspace menu"
+          >
+            {menu ? <X size={23} /> : <Menu size={23} />}
+          </button>
+          <strong>{active}</strong>
+          <span>{institution.institutionName || institution.name}</span>
+        </header>
+        {content()}
+      </main>
+    </div>
+  );
+}

@@ -1,0 +1,166 @@
+
+.access-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(280px, 0.9fr) minmax(320px, 1.1fr);
+  background: #f8f7f1;
+}
+
+.access-intro {
+  background: linear-gradient(145deg, #173f32, #32674d);
+  color: white;
+  padding: clamp(28px, 5vw, 70px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.access-back {
+  border: 0;
+  background: transparent;
+  color: #e5f0e4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  margin-bottom: 40px;
+}
+
+.access-brand, .access-security {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.access-brand {
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 30px;
+}
+
+.access-label {
+  color: #f0d28e;
+  font-size: 12px;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+.access-intro h1 {
+  font-size: clamp(38px, 5vw, 62px);
+  line-height: 1.08;
+  letter-spacing: -2px;
+  margin: 15px 0;
+}
+
+.access-intro p {
+  color: #e0ebdf;
+  line-height: 1.7;
+  max-width: 480px;
+}
+
+.access-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+}
+
+.access-card {
+  width: min(100%, 510px);
+  background: white;
+  border: 1px solid #dce6d9;
+  border-radius: 22px;
+  padding: clamp(22px, 4vw, 42px);
+  box-shadow: 0 14px 40px #173f3210;
+}
+
+.access-security {
+  color: #427458;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.access-card h2 {
+  color: #173f32;
+  font-size: 30px;
+  margin: 12px 0 5px;
+}
+
+.access-card > p {
+  color: #53685a;
+  line-height: 1.5;
+}
+
+.access-card form {
+  display: grid;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.access-card label {
+  display: grid;
+  gap: 6px;
+  color: #263c30;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.access-card input,
+.access-card select,
+.access-card textarea {
+  width: 100%;
+  padding: 12px 13px;
+  border: 1px solid #cbd9cb;
+  border-radius: 10px;
+  background: #fbfcfa;
+  color: #202b25;
+  font: inherit;
+}
+
+.access-card input:focus,
+.access-card select:focus,
+.access-card textarea:focus {
+  outline: 2px solid #85a78b;
+  border-color: transparent;
+}
+
+.access-card textarea { min-height: 75px; resize: vertical; }
+
+.access-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 12px;
+  background: #173f32;
+  color: white;
+  padding: 14px;
+  font-weight: 700;
+}
+
+.access-submit:disabled { opacity: 0.6; cursor: wait; }
+
+.access-switch {
+  border: 0;
+  background: transparent;
+  color: #32674d;
+  margin-top: 20px;
+  padding: 0;
+  font-weight: 700;
+}
+
+.access-error {
+  color: #a32e2e;
+  background: #fff0ee;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+@media (max-width: 760px) {
+  .access-page { grid-template-columns: 1fr; }
+  .access-intro { padding: 25px; }
+  .access-back { margin-bottom: 20px; }
+  .access-brand { margin-bottom: 15px; }
+  .access-panel { padding: 16px; }
+}

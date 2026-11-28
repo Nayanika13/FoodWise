@@ -1,0 +1,314 @@
+.fw-landing {
+  min-height: 100vh;
+  background: #f8f7f2;
+  color: #20382c;
+  font-family: Inter, "Segoe UI", sans-serif;
+}
+
+.fw-topbar {
+  min-height: 82px;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: #fff;
+  border-bottom: 1px solid #e1e7df;
+}
+
+.fw-brand,
+.fw-top-actions,
+.fw-brand-icon,
+.fw-primary,
+.fw-signup {
+  display: flex;
+  align-items: center;
+}
+
+.fw-brand {
+  gap: 12px;
+  font-size: 25px;
+  font-weight: 750;
+  letter-spacing: -1px;
+}
+
+.fw-brand-icon {
+  justify-content: center;
+  width: 43px;
+  height: 43px;
+  border-radius: 13px;
+  background: #244c36;
+  color: #fff;
+}
+
+.fw-brand small {
+  display: block;
+  margin-top: 3px;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #718476;
+}
+
+.fw-top-actions {
+  gap: 12px;
+}
+
+.fw-login,
+.fw-signup,
+.fw-primary {
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  border-radius: 12px;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.fw-login {
+  padding: 12px 22px;
+  border: 1px solid #cbd8cd;
+  background: white;
+  color: #244c36;
+}
+
+.fw-signup,
+.fw-primary {
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 22px;
+  border: 1px solid #244c36;
+  background: #244c36;
+  color: white;
+}
+
+.fw-login:hover,
+.fw-signup:hover,
+.fw-primary:hover {
+  transform: translateY(-2px);
+}
+
+.fw-signup:hover,
+.fw-primary:hover {
+  background: #173825;
+}
+
+.fw-hero {
+  max-width: 1450px;
+  margin: auto;
+  padding: 76px 7% 65px;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 55px;
+}
+
+.fw-eyebrow,
+.fw-section-label {
+  color: #58745d;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 2px;
+}
+
+.fw-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.fw-eyebrow span {
+  width: 9px;
+  height: 9px;
+  background: #b8873b;
+  border-radius: 50%;
+}
+
+.fw-hero h1 {
+  margin: 22px 0;
+  font-size: clamp(52px, 6vw, 88px);
+  line-height: 1.03;
+  letter-spacing: -4px;
+}
+
+.fw-hero h1 em {
+  font-style: normal;
+  color: #69866b;
+}
+
+.fw-hero-copy > p {
+  max-width: 550px;
+  color: #53675a;
+  font-size: 18px;
+  line-height: 1.75;
+}
+
+.fw-primary {
+  margin-top: 14px;
+  width: fit-content;
+}
+
+.fw-hero-note {
+  margin-top: 16px;
+  color: #718476;
+  font-size: 13px;
+}
+
+.fw-visual {
+  padding: 25px;
+  border-radius: 26px;
+  background: #244c36;
+  color: white;
+  box-shadow: 0 20px 45px #243e3025;
+}
+
+.fw-visual-heading,
+.fw-visual-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fw-visual-heading {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: #d2e3d3;
+}
+
+.fw-visual-main {
+  text-align: center;
+  padding: 30px 10px;
+}
+
+.fw-visual-orbit {
+  width: 142px;
+  height: 142px;
+  margin: 0 auto 20px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed #a9c4a9;
+  border-radius: 50%;
+  box-shadow: 0 0 0 13px #ffffff0b;
+}
+
+.fw-orbit-center {
+  display: grid;
+  place-items: center;
+  width: 85px;
+  height: 85px;
+  border-radius: 50%;
+  background: #e5eddc;
+  color: #244c36;
+}
+
+.fw-visual-main h2 {
+  margin: 0 0 8px;
+  font-size: 25px;
+}
+
+.fw-visual-main p {
+  margin: 0;
+  color: #d4e2d3;
+  line-height: 1.6;
+}
+
+.fw-visual-stats {
+  gap: 9px;
+}
+
+.fw-visual-stats > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 13px 5px;
+  border-radius: 12px;
+  background: #ffffff12;
+  font-size: 12px;
+}
+
+.fw-workflow {
+  padding: 38px 7% 65px;
+  background: #edf1e9;
+}
+
+.fw-workflow h2 {
+  margin: 12px 0 25px;
+  font-size: clamp(25px, 3vw, 38px);
+  letter-spacing: -1px;
+}
+
+.fw-workflow-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.fw-feature {
+  padding: 23px;
+  border: 1px solid #dbe4d8;
+  border-radius: 17px;
+  background: #fff;
+}
+
+.fw-feature > svg {
+  color: #648469;
+}
+
+.fw-feature h3 {
+  margin: 15px 0 8px;
+}
+
+.fw-feature p {
+  margin: 0;
+  color: #607264;
+  line-height: 1.6;
+}
+
+.fw-footer {
+  padding: 22px 7%;
+  color: #718476;
+  font-size: 13px;
+}
+
+@media (max-width: 800px) {
+  .fw-hero {
+    grid-template-columns: 1fr;
+    gap: 30px;
+    padding-top: 40px;
+  }
+
+  .fw-workflow-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .fw-hero h1 {
+    letter-spacing: -2px;
+  }
+}
+
+@media (max-width: 480px) {
+  .fw-topbar {
+    padding: 12px 4%;
+    gap: 8px;
+  }
+
+  .fw-brand {
+    font-size: 20px;
+  }
+
+  .fw-brand-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .fw-brand small {
+    font-size: 7px;
+    letter-spacing: 1px;
+  }
+
+  .fw-login,
+  .fw-signup {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+}

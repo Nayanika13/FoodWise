@@ -3,6 +3,12 @@ import "./SurplusListings.css";
 
 const API_URL = "http://localhost:5000/api/listings";
 
+function authHeaders() {
+  return {
+    Authorization: `Bearer ${sessionStorage.getItem("foodwiseToken")}`,
+  };
+}
+
 const emptyForm = {
   foodName: "",
   quantity: "",
@@ -35,7 +41,9 @@ const [photos, setPhotos] = useState([]);
     setError("");
 
     try {
-      const response = await fetch(API_URL);
+      const response = await fetch(`${API_URL}/mine`, {
+  headers: authHeaders(),
+});
 
       if (!response.ok) {
         throw new Error("Could not load listings.");
@@ -139,6 +147,7 @@ formData.set("cookedAt", cooked.toISOString());
   try {
     const response = await fetch(API_URL, {
       method: "POST",
+      headers: authHeaders(),
       body: formData,
     });
 

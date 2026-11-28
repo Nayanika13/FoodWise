@@ -85,3 +85,78 @@ img {
     transition-duration: 0.01ms !important;
   }
 }
+/* FoodWise workspace switcher */
+.role-selector {
+  margin: 20px 12px 24px;
+  padding: 14px;
+  border: 1px solid rgba(220, 235, 217, 0.2);
+  border-radius: 14px;
+  background: rgba(220, 235, 217, 0.07);
+}
+
+.role-selector-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.role-selector-label {
+  color: #dce8d7;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.role-preview-badge {
+  padding: 3px 7px;
+  border: 1px solid rgba(220, 235, 217, 0.22);
+  border-radius: 999px;
+  color: #dce8d7;
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.role-select-wrap {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid #d7e2d2;
+  border-radius: 10px;
+  background: #f7f8f3;
+  color: #243e32;
+}
+
+.role-select-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: #41664f;
+}
+
+.role-select-wrap select {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: #243e32;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.role-select-wrap:focus-within {
+  outline: 2px solid #a8c6a1;
+  outline-offset: 3px;
+}
+
+.role-selector-note {
+  margin: 8px 0 0;
+  color: #c1d2c1;
+  font-size: 11px;
+  line-height: 1.4;
+}

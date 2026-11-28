@@ -15,6 +15,17 @@ const FoodListingSchema = new mongoose.Schema(
       required: true,
     },
     sourceName: { type: String, required: true, trim: true },
+    institutionId: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "Institution",
+  index: true,
+},
+
+reservedByInstitutionId: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "Institution",
+  index: true,
+},
     expiryAt: { type: Date, required: true },
 cookedAt: { type: Date },
 foodType: {
