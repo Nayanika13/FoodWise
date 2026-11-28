@@ -357,7 +357,8 @@ if (active === "Collections") {
             {menu ? <X size={23} /> : <Menu size={23} />}
           </button>
           <strong>{active}</strong>
-          <span>{institution.institutionName || institution.name}</span>
+
+<span>{institution.institutionName}</span>
         </header>
         {content()}
       </main>

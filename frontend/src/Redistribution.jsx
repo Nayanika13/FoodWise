@@ -418,14 +418,9 @@ setMessage(
     : view === "claims"
     ? "My Claims"
     : "Collections"}
+  {" – "}
+  {ngoName || "NGO Workspace"}
 </h2>
-
-   <div className="ngo-access-panel">
-  <div className="ngo-access-heading">
-    <h3>{ngoName || "NGO Workspace"}</h3>
-    <p>Manage your organisation's food listings.</p>
-  </div>
-</div>
 
 {loading && (
   <p role="status">Loading marketplace listings...</p>
