@@ -181,12 +181,16 @@ const modalStyle = {
   boxSizing: "border-box"
 };
 
-export default function Redistribution() {
-  const [ngoName, setNgoName] = useState("Foodwise NGO Test");
+export default function Redistribution({ view, institution }) {
+  const ngoName =
+    institution?.institutionName || institution?.name || "";
   const [available, setAvailable] = useState([]);
   const [reserved, setReserved] = useState([]);
+  const [collected, setCollected] = useState([]);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+const [loading, setLoading] = useState(true);
+const [loadError, setLoadError] = useState("");
   const [selectedFood, setSelectedFood] = useState(null);
   const [confirmFood, setConfirmFood] = useState(null);
   const [search, setSearch] = useState("");
@@ -210,25 +214,64 @@ const filteredAvailable = available.filter((food) => {
 
   return matchesSearch && matchesSource && matchesType;
 });
+async function loadListings() {
+  setLoading(true);
+  setLoadError("");
 
-  async function loadListings() {
-    try {
-      const [availableRes, reservedRes] = await Promise.all([
-        fetch(API),
-        fetch(`${API}/reserved?ngoName=${encodeURIComponent(ngoName.trim())}`)
+  try {
+    const token = sessionStorage.getItem("foodwiseToken");
+
+    const headers = {
+      Authorization: `Bearer ${token}`,
+    };
+
+    const [availableResponse, reservedResponse, collectedResponse] =
+      await Promise.all([
+        fetch(API, { headers }),
+        fetch(`${API}/reserved`, { headers }),
+        fetch(`${API}/collected`, { headers }),
       ]);
 
-      if (!availableRes.ok || !reservedRes.ok) {
-        throw new Error("Could not load listings");
-      }
+    const [availableData, reservedData, collectedData] =
+      await Promise.all([
+        availableResponse.json(),
+        reservedResponse.json(),
+        collectedResponse.json(),
+      ]);
 
-      setAvailable(await availableRes.json());
-      setReserved(await reservedRes.json());
-    } catch (error) {
-      setMessage(error.message);
+    if (!availableResponse.ok) {
+      throw new Error(
+        availableData.error || "Failed to load available listings"
+      );
     }
-  }
 
+    if (!reservedResponse.ok) {
+      throw new Error(
+        reservedData.error || "Failed to load reserved listings"
+      );
+    }
+
+    if (!collectedResponse.ok) {
+      throw new Error(
+        collectedData.error || "Failed to load collected listings"
+      );
+    }
+
+    setAvailable(
+      Array.isArray(availableData) ? availableData : []
+    );
+    setReserved(
+      Array.isArray(reservedData) ? reservedData : []
+    );
+    setCollected(
+      Array.isArray(collectedData) ? collectedData : []
+    );
+  } catch (error) {
+    setLoadError(error.message || "Unable to load listings");
+  } finally {
+    setLoading(false);
+  }
+}
   useEffect(() => {
     loadListings();
   }, []);
@@ -304,11 +347,14 @@ useEffect(() => {
     setMessage("");
 
     try {
-      const res = await fetch(`${API}/${id}/reserve`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ngoName: ngoName.trim() })
-      });
+    const res = await fetch(`${API}/${id}/reserve`, {
+  method: "PATCH",
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${sessionStorage.getItem("foodwiseToken")}`
+  },
+  body: JSON.stringify({ ngoName: ngoName.trim() })
+});
 
       const data = await res.json();
 
@@ -318,8 +364,13 @@ useEffect(() => {
 
       setConfirmFood(null);
       setSelectedFood(null);
-      setMessage("Food reserved successfully.");
-      await loadListings();
+      const refreshed = await loadListings();
+
+setMessage(
+  refreshed
+    ? "Food reserved successfully."
+    : "Reservation confirmed, but the listing refresh failed."
+);
     } catch (error) {
       setMessage(error.message);
     } finally {
@@ -332,9 +383,12 @@ useEffect(() => {
     setMessage("");
 
     try {
-      const res = await fetch(`${API}/${id}/collect`, {
-        method: "PATCH"
-      });
+    const res = await fetch(`${API}/${id}/collect`, {
+  method: "PATCH",
+  headers: {
+    Authorization: `Bearer ${sessionStorage.getItem("foodwiseToken")}`
+  }
+});
 
       const data = await res.json();
 
@@ -342,8 +396,13 @@ useEffect(() => {
         throw new Error(data.message || "Collection failed");
       }
 
-      setMessage("Food collected successfully.");
-      await loadListings();
+      const refreshed = await loadListings();
+
+setMessage(
+  refreshed
+    ? "Food collected successfully."
+    : "Collection confirmed, but the listing refresh failed."
+);
     } catch (error) {
       setMessage(error.message);
     } finally {
@@ -353,33 +412,43 @@ useEffect(() => {
 
   return (
     <section className="listing-panel redistribution-panel">
-      <h2>Food Redistribution</h2>
+     <h2>
+  {view === "marketplace"
+    ? "NGO Marketplace"
+    : view === "claims"
+    ? "My Claims"
+    : "Collections"}
+</h2>
 
-      <div className="ngo-access-panel">
-        <div className="ngo-access-heading">
-          <h3>NGO Name</h3>
-          <p>Enter your organisation's name to load its listings.</p>
-        </div>
+   <div className="ngo-access-panel">
+  <div className="ngo-access-heading">
+    <h3>{ngoName || "NGO Workspace"}</h3>
+    <p>Manage your organisation's food listings.</p>
+  </div>
+</div>
 
-        <div className="ngo-access-input">
-          <input
-            aria-label="NGO Name"
-            value={ngoName}
-            onChange={(e) => setNgoName(e.target.value)}
-          />
+{loading && (
+  <p role="status">Loading marketplace listings...</p>
+)}
 
-          <button
-            disabled={busy || !ngoName.trim()}
-            onClick={loadListings}
-          >
-            Load NGO Listings
-          </button>
-        </div>
-      </div>
+{loadError && (
+  <div className="fw-empty-state" role="alert">
+    <h3>Unable to load listings</h3>
+    <p>{loadError}</p>
+    <button
+      type="button"
+      disabled={loading || busy}
+      onClick={loadListings}
+    >
+      Try again
+    </button>
+  </div>
+)}
 
-      {message && <p role="status">{message}</p>}
-
-      <div className="fw-section-heading">
+{message && <p role="status">{message}</p>}
+{view === "marketplace" && (
+  <>
+    <div className="fw-section-heading">
   <div>
     <h2>Available Food</h2>
     <p>Discover surplus food ready for redistribution.</p>
@@ -430,12 +499,7 @@ useEffect(() => {
 )}
       <div className="redistribution-cards">
       {filteredAvailable.map((food) => (
-          <div
-            className="card"
-            key={food._id}
-            onClick={() => setSelectedFood(food)}
-            style={{ cursor: "pointer" }}
-          >
+          <div className="card" key={food._id}>
             <FoodPhoto food={food} />
 
             <div className="food-card-heading">
@@ -458,8 +522,11 @@ useEffect(() => {
           </div>
         ))}
       </div>
-
-      <h3>My Reserved Food</h3>
+  </>
+)}
+     {view === "claims" && (
+  <>
+    <h3>My Reserved Food</h3>
 
       {reserved.length === 0 && <p>No reserved listings.</p>}
 
@@ -521,7 +588,63 @@ useEffect(() => {
           </div>
         ))}
       </div>
+      
+    </>
+  )}
 
+ {view === "collections" && (
+  <>
+    <div className="fw-section-heading">
+      <div>
+        <h2>Collection History</h2>
+        <p>Food successfully collected by your organisation.</p>
+      </div>
+
+      <span className="fw-data-label">
+        {collected.length} collected
+      </span>
+    </div>
+
+    {!loading && !loadError && collected.length === 0 && (
+      <div className="fw-empty-state">
+        <h3>No collections yet</h3>
+        <p>
+          Food marked as collected from Claims will appear here.
+        </p>
+      </div>
+    )}
+
+    <div className="redistribution-cards">
+      {collected.map((food) => (
+        <div className="card" key={food._id}>
+          <FoodPhoto food={food} />
+
+          <div className="food-card-heading">
+            <div>
+              <h4>{food.foodName}</h4>
+              <span className="food-card-source">
+                {food.sourceName}
+              </span>
+            </div>
+          </div>
+
+          <div className="food-card-quantity">
+            <span>Quantity collected</span>
+            <strong>
+              {food.quantity} {food.unit}
+            </strong>
+          </div>
+
+          <p>
+            <strong>Status:</strong> Collected
+          </p>
+
+          <RetailOffer food={food} />
+        </div>
+      ))}
+    </div>
+  </>
+)}
       {selectedFood && !confirmFood && (
   <div style={overlayStyle}>
     <div
