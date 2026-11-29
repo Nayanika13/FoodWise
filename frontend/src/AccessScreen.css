@@ -164,3 +164,73 @@
   .access-brand { margin-bottom: 15px; }
   .access-panel { padding: 16px; }
 }
+/* FoodWise mobile access improvements */
+.access-page,
+.access-page * {
+  box-sizing: border-box;
+}
+
+.access-page {
+  min-height: 100dvh;
+}
+
+.access-panel,
+.access-card {
+  min-width: 0;
+}
+
+.access-card input,
+.access-card select,
+.access-card textarea {
+  max-width: 100%;
+}
+
+.access-submit,
+.access-switch,
+.access-back {
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .access-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .access-intro {
+    padding: 20px;
+  }
+
+  .access-back {
+    margin-bottom: 16px;
+  }
+
+  .access-brand {
+    margin-bottom: 12px;
+  }
+
+  .access-intro h1 {
+    font-size: 36px;
+    letter-spacing: -1px;
+  }
+
+  .access-intro p {
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .access-panel {
+    padding: 16px;
+  }
+
+  .access-card {
+    width: 100%;
+    padding: 22px;
+    border-radius: 18px;
+  }
+
+  .access-card input,
+  .access-card select,
+  .access-card textarea {
+    font-size: 16px;
+  }
+}
