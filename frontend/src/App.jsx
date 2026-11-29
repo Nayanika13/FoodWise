@@ -11,6 +11,7 @@ import RetailInventory from "./RetailInventory";
 import Redistribution from "./Redistribution";
 import DashboardOverview from "./DashboardOverview";
 import MealRecords from "./MealRecords";
+import Forecasting from "./Forecasting";
 import "./App.css";
 
 const modules = {
@@ -274,6 +275,7 @@ export default function App() {
       );
     }
     if (active === "Meal Records") return <MealRecords />;
+    if (active === "Forecasting") return <Forecasting />;
     if (active === "Surplus Listings") return <SurplusListings />;
     if (active === "Inventory") return <RetailInventory />;
     if (active === "Expiry Tracking") return <RetailInventory expiryOnly />;
