@@ -10,6 +10,7 @@ import SurplusListings from "./SurplusListings";
 import RetailInventory from "./RetailInventory";
 import Redistribution from "./Redistribution";
 import DashboardOverview from "./DashboardOverview";
+import MealRecords from "./MealRecords";
 import "./App.css";
 
 const modules = {
@@ -102,13 +103,12 @@ function Landing({ navigate }) {
   return (
     <div className="fw-public">
       <header className="fw-header">
-        <div className="fw-brand">
-          <span className="fw-logo"><Sprout size={25} /></span>
-          <span>
-            FoodWise
-            <small>FOOD INTELLIGENCE</small>
-          </span>
-        </div>
+      <div className="fw-brand">
+  <span className="fw-logo">
+    <Sprout size={25} />
+  </span>
+  <span className="fw-brand-text">FoodWise</span>
+</div>
 
         <div className="fw-actions">
           <button className="fw-outline" onClick={() => navigate("Login")}>
@@ -273,7 +273,7 @@ export default function App() {
         />
       );
     }
-
+    if (active === "Meal Records") return <MealRecords />;
     if (active === "Surplus Listings") return <SurplusListings />;
     if (active === "Inventory") return <RetailInventory />;
     if (active === "Expiry Tracking") return <RetailInventory expiryOnly />;
@@ -316,13 +316,12 @@ if (active === "Collections") {
   return (
     <div className="fw-workspace">
       <aside className={`fw-sidebar ${menu ? "fw-sidebar-open" : ""}`}>
-        <div className="fw-brand">
-          <span className="fw-logo"><Sprout size={25} /></span>
-          <span>
-            FoodWise
-            <small>FOOD INTELLIGENCE</small>
-          </span>
-        </div>
+       <div className="fw-brand">
+  <span className="fw-logo">
+    <Sprout size={25} />
+  </span>
+  <span className="fw-brand-text">FoodWise</span>
+</div>
 
         <small>{role.toUpperCase()} WORKSPACE</small>
 

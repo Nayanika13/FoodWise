@@ -344,25 +344,6 @@ router.get("/collected", async (req, res) => {
     });
   }
 });
-router.get("/collected", async (req, res) => {
-  try {
-    if (req.institution.role !== "NGO") {
-      return res.status(403).json({
-        error: "Only NGOs can access collections"
-      });
-    }
 
-    const listings = await FoodListing.find({
-      status: "collected",
-      reservedByInstitutionId: req.institution._id
-    }).sort({ updatedAt: -1 });
-
-    return res.json(listings);
-  } catch (error) {
-    return res.status(500).json({
-      error: "Failed to fetch collected listings"
-    });
-  }
-});
 
 module.exports = router;

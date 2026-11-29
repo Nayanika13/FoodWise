@@ -94,15 +94,16 @@ export default function AccessScreen({ mode, navigate }) {
           </p>
 
           <form onSubmit={submit}>
-            {!isLogin && (
-              <>
-                <label>Workspace
-                  <select name="role" value={form.role} onChange={update}>
-                    <option value="Provider">Food provider</option>
-                    <option value="Retailer">Retailer</option>
-                    <option value="NGO">NGO</option>
-                  </select>
-                </label>
+           <label>Workspace
+  <select name="role" value={form.role} onChange={update}>
+    <option value="Provider">Food provider</option>
+    <option value="Retailer">Retailer</option>
+    <option value="NGO">NGO</option>
+  </select>
+</label>
+
+{!isLogin && (
+  <>
 
                 <label>Institution name
                   <input name="institutionName" value={form.institutionName}
@@ -110,8 +111,9 @@ export default function AccessScreen({ mode, navigate }) {
                 </label>
 
                 <label>Institution type
-                  <input name="institutionType" value={form.institutionType}
-                    onChange={update} placeholder="College mess, supermarket, NGO..." />
+                 <input name="institutionType" value={form.institutionType}
+  onChange={update} required
+  placeholder="College mess, supermarket, NGO..." />
                 </label>
 
                 <label>Contact name

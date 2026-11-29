@@ -6,6 +6,7 @@ const cors = require("cors");
 
 const authRouter = require("./routes/authRoutes");
 const foodListingsRouter = require("./routes/foodListings");
+const mealRecordsRouter = require("./routes/mealRecords");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -20,6 +21,7 @@ app.use("/uploads", express.static("uploads"));
 // API routes
 app.use("/api/auth", authRouter);
 app.use("/api/listings", foodListingsRouter);
+app.use("/api/meal-records", mealRecordsRouter);
 
 // Backend health check
 app.get("/api/health", (req, res) => {
