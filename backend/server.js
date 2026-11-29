@@ -7,6 +7,7 @@ const cors = require("cors");
 const authRouter = require("./routes/authRoutes");
 const foodListingsRouter = require("./routes/foodListings");
 const mealRecordsRouter = require("./routes/mealRecords");
+const retailInventoryRouter = require("./routes/retailInventory");
 
 
 const app = express();
@@ -23,6 +24,7 @@ app.use("/uploads", express.static("uploads"));
 app.use("/api/auth", authRouter);
 app.use("/api/listings", foodListingsRouter);
 app.use("/api/meal-records", mealRecordsRouter);
+app.use("/api/retail-inventory", retailInventoryRouter);
 app.use("/api/forecasting", require("./routes/forecasting"));
 
 // Backend health check

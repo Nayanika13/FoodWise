@@ -7,7 +7,7 @@ import {
 
 import AccessScreen from "./AccessScreen";
 import SurplusListings from "./SurplusListings";
-import RetailInventory from "./RetailInventory";
+import RetailExpiryTracking from "./RetailExpiryTracking";
 import Redistribution from "./Redistribution";
 import DashboardOverview from "./DashboardOverview";
 import MealRecords from "./MealRecords";
@@ -19,7 +19,7 @@ const modules = {
     "Dashboard", "Meal Records", "Surplus Listings", "Forecasting"
   ],
   Retail: [
-    "Dashboard", "Inventory", "Expiry Tracking", "Surplus Listings"
+    "Dashboard",  "Expiry Tracking", "Surplus Listings"
   ],
   NGO: [
     "Dashboard", "Marketplace", "Claims", "Collections"
@@ -276,9 +276,11 @@ export default function App() {
     }
     if (active === "Meal Records") return <MealRecords />;
     if (active === "Forecasting") return <Forecasting />;
-    if (active === "Surplus Listings") return <SurplusListings />;
-    if (active === "Inventory") return <RetailInventory />;
-    if (active === "Expiry Tracking") return <RetailInventory expiryOnly />;
+if (active === "Surplus Listings") {
+  return <SurplusListings role={role} />;
+}
+   
+  if (active === "Expiry Tracking") return <RetailExpiryTracking />;
 
   if (active === "Marketplace") {
   return (

@@ -25,10 +25,17 @@ discountedPrice: "",
   contactName: "",
   contactPhone: ""
 };
+function getInitialForm(role) {
+  return {
+    ...emptyForm,
+    sourceType: role === "Retail" ? "retailer" : "mess",
+    retailOfferType: role === "Retail" ? "free" : "",
+  };
+}
 
-export default function SurplusListings() {
+export default function SurplusListings({ role }) {
   const [listings, setListings] = useState([]);
-  const [form, setForm] = useState(emptyForm);
+const [form, setForm] = useState(() => getInitialForm(role));
 const [photos, setPhotos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -157,7 +164,7 @@ formData.set("cookedAt", cooked.toISOString());
       throw new Error(data.error || "Could not create listing.");
     }
 
-    setForm(emptyForm);
+ setForm(getInitialForm(role));
     setPhotos([]);
     formElement.reset();
 
@@ -227,18 +234,24 @@ formData.set("cookedAt", cooked.toISOString());
   </select>
 </label>
 <h3 className="form-section-title">Source & pickup information</h3>
-          <label>
-  Source type
-  <select
-    name="sourceType"
-    value={form.sourceType}
-    onChange={updateField}
-  >
-    <option value="mess">College mess</option>
-    <option value="caterer">Caterer</option>
-    <option value="retailer">Retailer</option>
-  </select>
-</label>
+        {role === "Retail" ? (
+  <label>
+    Source type
+    <input value="Retailer" readOnly />
+  </label>
+) : (
+  <label>
+    Source type
+    <select
+      name="sourceType"
+      value={form.sourceType}
+      onChange={updateField}
+    >
+      <option value="mess">College mess</option>
+      <option value="caterer">Caterer</option>
+    </select>
+  </label>
+)}
 
 {form.sourceType === "retailer" && (
   <>

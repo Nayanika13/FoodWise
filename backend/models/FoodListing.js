@@ -20,6 +20,12 @@ const FoodListingSchema = new mongoose.Schema(
   ref: "Institution",
   index: true,
 },
+inventoryId: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "RetailInventory",
+  unique: true,
+  sparse: true,
+},
 
 reservedByInstitutionId: {
   type: mongoose.Schema.Types.ObjectId,
