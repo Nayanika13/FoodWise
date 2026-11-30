@@ -20,8 +20,9 @@ originalPrice: "",
 discountedPrice: "",
   expiryAt: "",
   cookedAt: "",
-  foodType: "veg",
-   pickupAddress: "",
+   foodType: "veg",
+  storageRequirement: "",
+  pickupAddress: "",
   contactName: "",
   contactPhone: ""
 };
@@ -231,6 +232,20 @@ formData.set("cookedAt", cooked.toISOString());
     <option value="non-veg">Non-vegetarian</option>
     <option value="vegan">Vegan</option>
     <option value="other">Other</option>
+  </select>
+</label>
+<label>
+  Storage requirement
+  <select
+    name="storageRequirement"
+    value={form.storageRequirement}
+    onChange={updateField}
+    required
+  >
+    <option value="">Select storage requirement</option>
+    <option value="ambient">Ambient / room temperature</option>
+    <option value="chilled">Chilled / refrigerated</option>
+    <option value="frozen">Frozen</option>
   </select>
 </label>
 <h3 className="form-section-title">Source & pickup information</h3>
@@ -509,7 +524,11 @@ formData.set("cookedAt", cooked.toISOString());
       )}
 
       <p>Quantity: {selectedListing.quantity} {selectedListing.unit}</p>
-      <p>Food type: {selectedListing.foodType || "Not provided"}</p>
+    <p>Food type: {selectedListing.foodType || "Not provided"}</p>
+<p>
+  Storage requirement:{" "}
+  {selectedListing.storageRequirement || "Not specified"}
+</p>
       <p>Source: {selectedListing.sourceName}</p>
       <p>Source type: {selectedListing.sourceType}</p>
       {selectedListing.sourceType === "retailer" && (

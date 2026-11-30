@@ -8,6 +8,8 @@ const authRouter = require("./routes/authRoutes");
 const foodListingsRouter = require("./routes/foodListings");
 const mealRecordsRouter = require("./routes/mealRecords");
 const retailInventoryRouter = require("./routes/retailInventory");
+const ngoPreferencesRouter = require("./routes/ngoPreferences");
+const ngoMatchesRouter = require("./routes/ngoMatches");
 
 
 const app = express();
@@ -26,6 +28,8 @@ app.use("/api/listings", foodListingsRouter);
 app.use("/api/meal-records", mealRecordsRouter);
 app.use("/api/retail-inventory", retailInventoryRouter);
 app.use("/api/forecasting", require("./routes/forecasting"));
+app.use("/api/ngo-preferences", ngoPreferencesRouter);
+app.use("/api/ngo-matches", ngoMatchesRouter);
 
 // Backend health check
 app.get("/api/health", (req, res) => {

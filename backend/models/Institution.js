@@ -39,10 +39,50 @@ const institutionSchema = new mongoose.Schema(
       lowercase: true,
       trim: true
     },
-    passwordHash: {
+       passwordHash: {
       type: String,
       required: true,
       select: false
+    },
+
+    // NGO marketplace matching preferences
+    ngoPreferences: {
+      acceptedFoodTypes: {
+        type: [{
+          type: String,
+          enum: ["veg", "non-veg", "vegan", "other"]
+        }],
+        default: []
+      },
+
+      requiredQuantity: {
+        type: Number,
+        min: 0.01
+      },
+
+      preferredUnit: {
+        type: String,
+        enum: ["kg", "meals", "packets", "litres"]
+      },
+
+      serviceArea: {
+        type: String,
+        trim: true
+      },
+
+      storageCapabilities: {
+        type: [{
+          type: String,
+          enum: ["ambient", "chilled", "frozen"]
+        }],
+        default: ["ambient"]
+      },
+
+      pricePreference: {
+        type: String,
+        enum: ["free", "discounted", "both"],
+        default: "both"
+      }
     }
   },
   { timestamps: true }

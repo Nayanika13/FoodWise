@@ -38,6 +38,12 @@ foodType: {
   type: String,
   enum: ["veg", "non-veg", "vegan", "other"]
 },
+
+storageRequirement: {
+  type: String,
+  enum: ["ambient", "chilled", "frozen"],
+  trim: true
+},
 photoUrl: { type: String },
 
 photoUrls: {

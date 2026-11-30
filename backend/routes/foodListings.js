@@ -1,5 +1,6 @@
 const express = require("express");
 const FoodListing = require("../models/FoodListing");
+const Institution = require("../models/Institution");
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
@@ -105,8 +106,9 @@ if (
   institutionId: req.institution._id,
   sourceName: req.institution.institutionName,
   expiryAt,
-  cookedAt,
+   cookedAt,
   foodType,
+  storageRequirement: req.body.storageRequirement || undefined,
   pickupAddress: req.institution.address,
   contactName: req.institution.contactName,
   contactPhone: req.institution.contactPhone,
@@ -222,12 +224,24 @@ router.patch("/:id/reserve", async (req, res) => {
         error: "Invalid listing ID"
       });
     }
+      const institution = await Institution.findById(
+      req.institution._id
+    ).select("ngoPreferences");
 
+    const storageCapabilities =
+      institution?.ngoPreferences?.storageCapabilities || [];
+
+    if (storageCapabilities.length === 0) {
+      return res.status(400).json({
+        error: "Save your NGO storage preferences before reserving food."
+      });
+    }
     const listing = await FoodListing.findOneAndUpdate(
-      {
+         {
         _id: id,
         status: "available",
-        expiryAt: { $gt: new Date() }
+        expiryAt: { $gt: new Date() },
+        storageRequirement: { $in: storageCapabilities }
       },
       {
         $set: {
@@ -240,12 +254,12 @@ router.patch("/:id/reserve", async (req, res) => {
       { new: true, runValidators: true }
     );
 
-    if (!listing) {
+       if (!listing) {
       return res.status(409).json({
-        error: "Listing unavailable, expired or already reserved"
+        error:
+          "Listing unavailable, expired, already reserved, or incompatible with your NGO storage capabilities."
       });
     }
-
     return res.json(listing);
   } catch {
     return res.status(500).json({

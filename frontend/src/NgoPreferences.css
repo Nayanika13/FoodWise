@@ -1,0 +1,499 @@
+.ngo-pref {
+  --pref-green: #174b35;
+  --pref-heading: #245d40;
+  --pref-sage: #edf4ed;
+  --pref-border: #dce6dc;
+  --pref-text: #26372c;
+  --pref-muted: #617267;
+  --pref-amber: #d69a35;
+
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto 24px;
+  padding: 0;
+  background: #fff;
+  border: 1px solid var(--pref-border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-sizing: border-box;
+  color: var(--pref-text);
+  box-shadow: 0 4px 18px rgba(23, 75, 53, 0.06);
+}
+
+/* Main panel heading */
+
+.ngo-pref .pref-header {
+  padding: 20px 24px;
+  background: var(--pref-green);
+  border-bottom: 4px solid var(--pref-amber);
+}
+
+.ngo-pref .pref-header h2 {
+  margin: 0 0 5px;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.ngo-pref .pref-header p {
+  margin: 0;
+  color: #d6e7da;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Divided sections */
+
+.ngo-pref section {
+  margin: 18px 24px 0;
+  border: 1px solid var(--pref-border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.ngo-pref section h3 {
+  margin: 0;
+  padding: 11px 16px;
+  background: var(--pref-heading);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+/* Consistent two-column form table */
+
+.ngo-pref .pref-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 32%) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 20px;
+  min-height: 58px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--pref-border);
+  box-sizing: border-box;
+}
+
+.ngo-pref .pref-row:nth-of-type(even) {
+  background: #f7faf6;
+}
+
+.ngo-pref .pref-row label {
+  margin: 0;
+  color: var(--pref-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.ngo-pref .pref-row input,
+.ngo-pref .pref-row select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid #c7d5c8;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--pref-text);
+  font-family: inherit;
+  font-size: 14px;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.ngo-pref .pref-row input::placeholder {
+  color: #718075;
+}
+
+.ngo-pref .pref-row input:focus,
+.ngo-pref .pref-row select:focus {
+  border-color: var(--pref-heading);
+  box-shadow: 0 0 0 3px rgba(36, 93, 64, 0.12);
+}
+
+.ngo-pref .pref-quantity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.ngo-pref .pref-quantity input,
+.ngo-pref .pref-quantity select {
+  display: block;
+  align-self: center;
+  height: 40px;
+  min-height: 40px;
+  max-height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 1px solid #c7d5c8;
+  border-radius: 7px;
+  background-color: #fff;
+  color: #26372c;
+  font: inherit;
+  font-size: 14px;
+  line-height: normal;
+  
+  transform: none;
+}
+
+.ngo-pref .pref-quantity input {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.ngo-pref .pref-quantity select {
+  flex: 0 0 105px;
+  width: 105px;
+  cursor: pointer;
+}
+/* Actions */
+
+.ngo-pref .pref-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 24px 0;
+  padding: 16px 0 20px;
+  border-top: 1px solid var(--pref-border);
+}
+
+.ngo-pref .pref-footer span {
+  color: var(--pref-muted);
+  font-size: 13px;
+}
+
+.ngo-pref .pref-footer button {
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--pref-green);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ngo-pref .pref-footer button:hover {
+  background: #103b28;
+}
+
+.ngo-pref .pref-footer button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .ngo-pref .pref-header {
+    padding: 16px;
+  }
+
+  .ngo-pref section {
+    margin: 12px 12px 0;
+  }
+
+  .ngo-pref .pref-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 12px;
+  }
+
+  .ngo-pref .pref-footer {
+    margin: 12px 12px 0;
+    flex-wrap: wrap;
+  }
+
+  .ngo-pref .pref-footer button {
+    width: 100%;
+  }
+}
+/* Final alignment fix for quantity and unit */
+
+.ngo-pref .pref-row .pref-quantity {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 105px !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.ngo-pref .pref-row .pref-quantity > input,
+.ngo-pref .pref-row .pref-quantity > select {
+  display: block !important;
+  position: static !important;
+  transform: none !important;
+  align-self: center !important;
+
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+
+  margin: 0 !important;
+  padding: 0 10px !important;
+  box-sizing: border-box !important;
+
+  border: 1px solid #c7d5c8 !important;
+  border-radius: 7px !important;
+  background: #fff !important;
+  color: #26372c !important;
+  font-size: 14px !important;
+  line-height: normal !important;
+}
+.pref-choice-label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.pref-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pref-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid #d5dfd3;
+  border-radius: 999px;
+  background: #f7faf6;
+  color: #304d37;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.pref-chip:has(input:checked) {
+  background: #e3efe1;
+  border-color: #6e936f;
+}
+
+.pref-chip input {
+  margin: 0;
+  accent-color: #356b45;
+}
+/* Compact, aligned preference options */
+.pref-choice-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #304d37;
+}
+
+.pref-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pref-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  min-width: 0;
+  min-height: 0;
+  padding: 5px 9px;
+  margin: 0;
+  border: 1px solid #d5dfd3;
+  border-radius: 5px;
+  background: #fff;
+  color: #304d37;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pref-chip input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  padding: 0;
+  accent-color: #356b45;
+}
+
+.pref-chip:has(input:checked) {
+  background: #e8f1e5;
+  border-color: #6e936f;
+}
+/* Keep preference options compact and in one line */
+.ngo-pref .pref-choices {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ngo-pref .pref-choices .pref-chip {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: max-content;
+  padding: 5px 9px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.3;
+  white-space: nowrap;
+  border: 1px solid #d5dfd3;
+  border-radius: 5px;
+  background: #fff;
+  color: #304d37;
+}
+
+.ngo-pref .pref-chip input[type="checkbox"] {
+  width: 14px !important;
+  height: 14px !important;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.ngo-pref .pref-chip:has(input:checked) {
+  background: #e8f1e5;
+  border-color: #6e936f;
+}/* Stack preference fields vertically */
+.ngo-pref form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+
+/* Keep all field headings aligned on the left */
+.ngo-pref form > * {
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.ngo-pref form label:not(.pref-chip) {
+  display: block;
+  text-align: left;
+  margin-bottom: 6px;
+}
+
+/* Keep the options in one horizontal line */
+.ngo-pref .pref-choices {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 8px;
+}
+/* Stack preference fields vertically */
+.ngo-pref form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+
+/* Keep all field headings aligned on the left */
+.ngo-pref form > * {
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.ngo-pref form label:not(.pref-chip) {
+  display: block;
+  text-align: left;
+  margin-bottom: 6px;
+}
+
+/* Keep the options in one horizontal line */
+.ngo-pref .pref-choices {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 8px;
+}
+/* Align all preference headings and fields */
+.ngo-pref .pref-row {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 20px;
+  padding: 12px 16px;
+}
+
+/* All headings start at exactly the same position */
+.ngo-pref .pref-row > .pref-choice-label,
+.ngo-pref .pref-row > label {
+  display: block;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pref-text);
+}
+
+/* Compact horizontal options */
+.ngo-pref .pref-row .pref-choices {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ngo-pref .pref-row .pref-choices .pref-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  padding: 5px 9px;
+  margin: 0;
+  border: 1px solid #d5dfd3;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ngo-pref .pref-row .pref-choices .pref-chip input {
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  padding: 0;
+  margin: 0;
+  accent-color: #356b45;
+}
+
+/* Stack fields on smaller screens */
+@media (max-width: 600px) {
+  .ngo-pref .pref-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}

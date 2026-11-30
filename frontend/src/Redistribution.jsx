@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import "./SurplusListings.css";
+import NgoPreferences from "./NgoPreferences";
+
 
 const API = "http://localhost:5000/api/listings";
 const BACKEND = "http://localhost:5000";
@@ -130,6 +132,10 @@ function FoodDetails({ food, showContact = false }) {
       <p><strong>Food:</strong> {food.foodName}</p>
       <p><strong>Quantity:</strong> {food.quantity} {food.unit}</p>
       <p><strong>Food type:</strong> {food.foodType || "Not provided"}</p>
+      <p>
+  <strong>Storage requirement:</strong>{" "}
+  {food.storageRequirement || "Not specified"}
+</p>
       <p><strong>Source:</strong> {food.sourceName} ({food.sourceType})</p>
       <RetailOffer food={food} />
     <p>
@@ -187,6 +193,8 @@ export default function Redistribution({ view, institution }) {
   const [available, setAvailable] = useState([]);
   const [reserved, setReserved] = useState([]);
   const [collected, setCollected] = useState([]);
+  const [matches, setMatches] = useState([]);
+const [matchError, setMatchError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 const [loading, setLoading] = useState(true);
@@ -196,6 +204,7 @@ const [loadError, setLoadError] = useState("");
   const [search, setSearch] = useState("");
 const [sourceFilter, setSourceFilter] = useState("all");
 const [typeFilter, setTypeFilter] = useState("all");
+const [storageFilter, setStorageFilter] = useState("all");
 
 const filteredAvailable = available.filter((food) => {
   const term = search.trim().toLowerCase();
@@ -212,7 +221,16 @@ const filteredAvailable = available.filter((food) => {
   const matchesType =
     typeFilter === "all" || food.foodType === typeFilter;
 
-  return matchesSearch && matchesSource && matchesType;
+const matchesStorage =
+  storageFilter === "all" ||
+  food.storageRequirement === storageFilter;
+
+return (
+  matchesSearch &&
+  matchesSource &&
+  matchesType &&
+  matchesStorage
+);
 });
 async function loadListings() {
   setLoading(true);
@@ -263,11 +281,40 @@ async function loadListings() {
     setReserved(
       Array.isArray(reservedData) ? reservedData : []
     );
-    setCollected(
+      setCollected(
       Array.isArray(collectedData) ? collectedData : []
     );
+
+    // Load NGO recommendations separately.
+    try {
+      const matchResponse = await fetch(
+        "http://localhost:5000/api/ngo-matches",
+        { headers }
+      );
+
+      const matchData = await matchResponse.json();
+
+      if (!matchResponse.ok) {
+        throw new Error(
+          matchData.error || "Unable to load recommendations"
+        );
+      }
+
+      setMatches(
+        Array.isArray(matchData.matches) ? matchData.matches : []
+      );
+      setMatchError("");
+    } catch (error) {
+      setMatches([]);
+      setMatchError(
+        error.message || "Unable to load recommendations"
+      );
+    }
+
+    return true;
   } catch (error) {
     setLoadError(error.message || "Unable to load listings");
+    return false;
   } finally {
     setLoading(false);
   }
@@ -443,6 +490,90 @@ setMessage(
 {message && <p role="status">{message}</p>}
 {view === "marketplace" && (
   <>
+   <NgoPreferences onSaved={loadListings} />
+
+    <div className="fw-section-heading">
+      <div>
+        <h2>Recommended for You</h2>
+        <p>
+          Available food ranked according to your NGO's preferences.
+        </p>
+      </div>
+
+      <span className="fw-data-label">
+        {matches.length} matches
+      </span>
+    </div>
+
+    {matchError && (
+      <p role="alert">{matchError}</p>
+    )}
+
+    {!loading && !matchError && matches.length === 0 && (
+      <div className="fw-empty-state">
+        <h3>No recommendations yet</h3>
+        <p>
+          Save your NGO preferences or check back when new food
+          becomes available.
+        </p>
+      </div>
+    )}
+
+    <div className="redistribution-cards">
+      {matches.map(({ listing: food, matchScore, reasons }) => (
+        <div className="card" key={food._id}>
+          <FoodPhoto food={food} />
+
+          <div className="food-card-heading">
+            <div>
+              <h4>{food.foodName}</h4>
+              <span className="food-card-source">
+                {food.sourceName}
+              </span>
+            </div>
+
+            <span className="fw-data-label">
+              {matchScore}% match
+            </span>
+          </div>
+
+        <div className="food-card-quantity">
+  <span>Quantity</span>
+  <strong>{food.quantity} {food.unit}</strong>
+</div>
+
+<div className="fw-match-storage">
+  <strong>Storage</strong>
+  <span>
+    {food.storageRequirement || "Not specified"}
+  </span>
+</div>
+
+{reasons?.length > 0 && (
+  <div className="fw-match-reasons">
+    <strong>Why this matches</strong>
+
+    <div className="fw-match-tags">
+      {reasons.map((reason) => (
+        <span className="fw-match-tag" key={reason}>
+          {reason}
+        </span>
+      ))}
+    </div>
+  </div>
+)}
+          <RetailOffer food={food} />
+
+          <button
+            type="button"
+            onClick={() => setSelectedFood(food)}
+          >
+            View Details
+          </button>
+        </div>
+      ))}
+    </div>
+
     <div className="fw-section-heading">
   <div>
     <h2>Available Food</h2>
@@ -484,6 +615,16 @@ setMessage(
     <option value="vegan">Vegan</option>
     <option value="other">Other</option>
   </select>
+  <select
+  aria-label="Filter by storage requirement"
+  value={storageFilter}
+  onChange={(e) => setStorageFilter(e.target.value)}
+>
+  <option value="all">All storage types</option>
+  <option value="ambient">Ambient</option>
+  <option value="chilled">Chilled</option>
+  <option value="frozen">Frozen</option>
+</select>
 </div>
 
 {filteredAvailable.length === 0 && (
