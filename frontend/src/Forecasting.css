@@ -112,3 +112,50 @@
     align-items: flex-start;
   }
 }
+.fw-forecast-comparison {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 2px solid #d5e2d2;
+}
+
+.fw-forecast-comparison h4 {
+  margin: 0 0 14px;
+  color: #173f2b;
+}
+
+.fw-chart-row {
+  margin-bottom: 12px;
+}
+
+.fw-chart-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.fw-chart-track {
+  height: 9px;
+  background: #e1e9df;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.fw-chart-bar {
+  height: 100%;
+  border-radius: 10px;
+  transition: width 0.4s ease;
+}
+
+.fw-chart-bar.demand {
+  background: #28583b;
+}
+
+.fw-chart-bar.preparation {
+  background: #78a86e;
+}
+
+.fw-chart-bar.surplus {
+  background: #c58a32;
+}

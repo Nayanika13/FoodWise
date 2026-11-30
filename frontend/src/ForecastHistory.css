@@ -1,0 +1,56 @@
+.fw-history {
+  background: #fff;
+  border: 1px solid #dce7df;
+  border-radius: 18px;
+  padding: 24px;
+  margin-top: 24px;
+}
+
+.fw-history h3 {
+  color: #174d36;
+  margin-top: 0;
+}
+
+.fw-history select {
+  padding: 8px 12px;
+  border: 1px solid #cbd9cf;
+  border-radius: 8px;
+  background: white;
+}
+
+.fw-history-scroll {
+  overflow-x: auto;
+  margin-top: 16px;
+}
+
+.fw-history svg {
+  display: block;
+  width: 100%;
+  min-width: 500px;
+  height: auto;
+}
+
+.fw-history-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 12px 0;
+}
+
+.fw-history-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fw-history-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.fw-history-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}

@@ -1,9 +1,12 @@
+import ForecastHistory from "./ForecastHistory";
+import MealPlanner from "./MealPlanner";
 import { useEffect, useState } from "react";
 import { ChartNoAxesCombined, RefreshCw } from "lucide-react";
 import "./Forecasting.css";
 
 export default function Forecasting() {
   const [forecasts, setForecasts] = useState([]);
+  const [method, setMethod] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -30,6 +33,7 @@ export default function Forecasting() {
       }
 
       setForecasts(data.forecasts || []);
+      setMethod(data.method || "");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -56,11 +60,15 @@ export default function Forecasting() {
         </div>
         <ChartNoAxesCombined size={36} />
       </div>
-
+    <MealPlanner />
       <div className="fw-forecast-toolbar">
         <div>
           <h3>Forecast overview</h3>
-          <p>Historical-average estimates by meal and unit</p>
+         <p>
+  {method === "historical_average"
+    ? "Forecast method: Historical average"
+    : "Forecast method: Not available"}
+</p>
         </div>
         <button
           className="fw-forecast-refresh"
@@ -113,10 +121,43 @@ export default function Forecasting() {
                   {item.expectedSurplus} {item.unit}
                 </strong>
               </div>
+              <div className="fw-forecast-comparison">
+  <h4>Quantity comparison</h4>
+
+  {[
+    ["Predicted demand", item.predictedDemand, "demand"],
+    ["Suggested preparation", item.suggestedPreparation, "preparation"],
+    ["Expected surplus", item.expectedSurplus, "surplus"],
+  ].map(([label, value, type]) => {
+    const max = Math.max(
+      item.predictedDemand,
+      item.suggestedPreparation,
+      item.expectedSurplus,
+      1
+    );
+
+    return (
+      <div className="fw-chart-row" key={type}>
+        <div className="fw-chart-label">
+          <span>{label}</span>
+          <strong>{value} {item.unit}</strong>
+        </div>
+
+        <div className="fw-chart-track">
+          <div
+            className={`fw-chart-bar ${type}`}
+            style={{ width: `${(value / max) * 100}%` }}
+          />
+        </div>
+      </div>
+    );
+  })}
+</div>
             </article>
           ))}
         </div>
       )}
+       <ForecastHistory />
     </section>
   );
 }
