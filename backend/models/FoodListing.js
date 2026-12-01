@@ -33,7 +33,42 @@ reservedByInstitutionId: {
   index: true,
 },
     expiryAt: { type: Date, required: true },
+
+// Food date information
 cookedAt: { type: Date },
+preparedAt: { type: Date },
+manufacturedAt: { type: Date },
+
+expiryType: {
+  type: String,
+  enum: ["use_by", "best_before"],
+  default: "use_by",
+},
+
+// Food safety and pickup information
+pickupDeadlineAt: {
+  type: Date,
+},
+
+packagingCondition: {
+  type: String,
+  enum: ["intact", "damaged", "not_applicable"],
+},
+
+handlingNotes: {
+  type: String,
+  trim: true,
+  maxlength: 500,
+},
+
+providerSafetyDeclaration: {
+  type: Boolean,
+  default: false,
+},
+
+safetyDeclaredAt: {
+  type: Date,
+},
 foodType: {
   type: String,
   enum: ["veg", "non-veg", "vegan", "other"]
@@ -97,6 +132,84 @@ discountedPrice: {
 },
 reservedBy: { type: String, trim: true },
 reservedAt: { type: Date },
+// Provider-to-NGO collection workflow
+providerReadyAt: {
+  type: Date,
+},
+
+providerReadyBy: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "Institution",
+},
+
+handoverAt: {
+  type: Date,
+},
+
+handoverBy: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "Institution",
+},
+
+receivedAt: {
+  type: Date,
+},
+
+receivedBy: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "Institution",
+},
+
+collectedQuantity: {
+  type: Number,
+  min: 0.01,
+},
+
+// Collection audit trail
+collectionHistory: [
+  {
+    action: {
+      type: String,
+      enum: [
+        "reserved",
+        "provider_ready",
+        "handed_over",
+        "received",
+        "cancelled",
+        "expired",
+      ],
+      required: true,
+    },
+
+    actorInstitutionId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Institution",
+      required: true,
+    },
+
+    actorRole: {
+      type: String,
+      enum: ["Provider", "Retailer", "NGO"],
+      required: true,
+    },
+
+    at: {
+      type: Date,
+      default: Date.now,
+    },
+
+    quantity: {
+      type: Number,
+      min: 0,
+    },
+
+    notes: {
+      type: String,
+      trim: true,
+      maxlength: 300,
+    },
+  },
+],
   },
   { timestamps: true }
 );

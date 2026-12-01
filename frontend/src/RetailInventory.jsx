@@ -1,13 +1,13 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import "./RetailInventory.css";
 
 const API = "http://localhost:5000/api/retail-inventory";
 function formatDate(value) {
-  if (!value) return "—";
+  if (!value) return "â€”";
 
   const date = new Date(value);
 
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "â€”";
 
   const day = String(date.getUTCDate()).padStart(2, "0");
   const month = String(date.getUTCMonth() + 1).padStart(2, "0");
@@ -68,9 +68,15 @@ const initialForm = {
   unit: "kg",
   manufactureDate: "",
   expiryDate: "",
+  expiryType: "use_by",
+  pickupDeadlineAt: "",
+  packagingCondition: "intact",
+  handlingNotes: "",
+  providerSafetyDeclaration: false,
   originalPrice: "",
   discountedPrice: "",
-  storageInfo: "",
+  storageRequirement: "ambient",
+storageInfo: "",
 };
 
 export default function RetailInventory({ expiryOnly = false }) {
@@ -126,37 +132,64 @@ const [publishing, setPublishing] = useState(false);
     loadInventory();
   }, []);
 
-  function handleChange(event) {
-    const { name, value } = event.target;
-    setForm((previous) => ({ ...previous, [name]: value }));
-  }
+function handleChange(event) {
+  const { name, value, type, checked } = event.target;
+
+  setForm((previous) => ({
+    ...previous,
+    [name]: type === "checkbox" ? checked : value,
+  }));
+}
 
   function resetForm() {
     setForm(initialForm);
     setEditingId(null);
   }
 
-  function editItem(item) {
-    setEditingId(item._id);
 
-    setForm({
-      productName: item.productName,
-      category: item.category,
-      quantity: String(item.quantity),
-      unit: item.unit,
-      manufactureDate: item.manufactureDate.slice(0, 10),
-      expiryDate: item.expiryDate.slice(0, 10),
-      originalPrice: String(item.originalPrice),
-      discountedPrice:
-        item.discountedPrice == null
-          ? ""
-          : String(item.discountedPrice),
-      storageInfo: item.storageInfo,
-    });
+function editItem(item) {
+  setEditingId(item._id);
 
-    setError("");
-    setSuccess("");
-  }
+  setForm({
+    productName: item.productName || "",
+    category: item.category || "",
+    quantity: String(item.quantity ?? ""),
+    unit: item.unit || "kg",
+
+    manufactureDate: item.manufactureDate
+      ? item.manufactureDate.slice(0, 10)
+      : "",
+
+    expiryDate: item.expiryDate
+      ? item.expiryDate.slice(0, 10)
+      : "",
+
+    expiryType: item.expiryType || "use_by",
+
+    pickupDeadlineAt: item.pickupDeadlineAt
+      ? item.pickupDeadlineAt.slice(0, 16)
+      : "",
+
+    packagingCondition: item.packagingCondition || "intact",
+    handlingNotes: item.handlingNotes || "",
+    providerSafetyDeclaration:
+      item.providerSafetyDeclaration === true,
+
+    originalPrice: String(item.originalPrice ?? ""),
+
+    discountedPrice:
+      item.discountedPrice == null
+        ? ""
+        : String(item.discountedPrice),
+
+    storageRequirement: item.storageRequirement || "ambient",
+storageInfo: item.storageInfo || "",
+  });
+
+  setError("");
+  setSuccess("");
+}
+
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -338,8 +371,33 @@ const expiredItems = visibleItems.filter(
             />
           </label>
 
+
+<label>
+  Expiry type
+  <select
+    name="expiryType"
+    value={form.expiryType}
+    onChange={handleChange}
+    required
+  >
+    <option value="use_by">Use by (safety deadline)</option>
+    <option value="best_before">Best before (quality date)</option>
+  </select>
+</label>
+
+<label>
+  Pickup deadline
+  <input
+    type="datetime-local"
+    name="pickupDeadlineAt"
+    value={form.pickupDeadlineAt}
+    onChange={handleChange}
+    required
+  />
+</label>
+
           <label>
-            Original price (₹)
+            Original price (â‚¹)
             <input
               type="number"
               name="originalPrice"
@@ -352,7 +410,7 @@ const expiredItems = visibleItems.filter(
           </label>
 
           <label>
-            Discounted price (₹, optional)
+            Discounted price (â‚¹, optional)
             <input
               type="number"
               name="discountedPrice"
@@ -363,6 +421,22 @@ const expiredItems = visibleItems.filter(
             />
           </label>
 
+
+<label>
+  Storage requirement
+  <select
+    name="storageRequirement"
+    value={form.storageRequirement}
+    onChange={handleChange}
+    required
+  >
+    <option value="ambient">Ambient (room temperature)</option>
+    <option value="chilled">Chilled (refrigerated)</option>
+    <option value="frozen">Frozen (freezer storage)</option>
+  </select>
+</label>
+
+
           <label className="full-width">
             Storage information
             <input
@@ -372,6 +446,48 @@ const expiredItems = visibleItems.filter(
               required
             />
           </label>
+
+
+
+<label>
+  Packaging condition
+  <select
+    name="packagingCondition"
+    value={form.packagingCondition}
+    onChange={handleChange}
+    required
+  >
+    <option value="intact">Intact</option>
+    <option value="damaged">Damaged</option>
+    <option value="not_applicable">Not applicable</option>
+  </select>
+</label>
+
+<label className="full-width">
+  Handling notes
+  <textarea
+    name="handlingNotes"
+    value={form.handlingNotes}
+    onChange={handleChange}
+    maxLength={500}
+    rows={3}
+    placeholder="Add handling instructions, allergen information, or special precautions..."
+  />
+</label>
+
+
+<label className="full-width safety-declaration">
+  <input
+    type="checkbox"
+    name="providerSafetyDeclaration"
+    checked={form.providerSafetyDeclaration}
+    onChange={handleChange}
+  />
+  I confirm that the food information provided is accurate
+  and that the food has been handled according to the
+  stated storage and handling requirements.
+</label>
+
 
           <div className="full-width inventory-actions">
             <button type="submit" disabled={saving}>
@@ -453,7 +569,7 @@ const expiredItems = visibleItems.filter(
   {getExpiryMessage(item.expiryDate)}
 </span>
 
-<small>View product details →</small>
+<small>View product details â†’</small>
                 </button>
 
                 {!expiryOnly && !item.listingId && (
@@ -489,12 +605,12 @@ const expiredItems = visibleItems.filter(
       <p>
         Expiry date: {formatDate(selectedItem.expiryDate)}
       </p>
-      <p>Original price: ₹{selectedItem.originalPrice}</p>
+      <p>Original price: â‚¹{selectedItem.originalPrice}</p>
       <p>
         Discounted price:{" "}
         {selectedItem.discountedPrice == null
           ? "Not set"
-          : `₹${selectedItem.discountedPrice}`}
+          : `â‚¹${selectedItem.discountedPrice}`}
       </p>
       <p>Storage: {selectedItem.storageInfo}</p>
 

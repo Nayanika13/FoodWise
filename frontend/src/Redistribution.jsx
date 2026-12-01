@@ -193,6 +193,7 @@ export default function Redistribution({ view, institution }) {
   const [available, setAvailable] = useState([]);
   const [reserved, setReserved] = useState([]);
   const [collected, setCollected] = useState([]);
+  const [collectionQuantities, setCollectionQuantities] = useState({});
   const [matches, setMatches] = useState([]);
 const [matchError, setMatchError] = useState("");
   const [message, setMessage] = useState("");
@@ -425,37 +426,60 @@ setMessage(
     }
   }
 
-  async function collectFood(id) {
-    setBusy(true);
-    setMessage("");
+  async function collectFood(food) {
+  const collectedQuantity = Number(
+    collectionQuantities[food._id]
+  );
 
-    try {
-    const res = await fetch(`${API}/${id}/collect`, {
-  method: "PATCH",
-  headers: {
-    Authorization: `Bearer ${sessionStorage.getItem("foodwiseToken")}`
+  if (
+    !Number.isFinite(collectedQuantity) ||
+    collectedQuantity <= 0 ||
+    collectedQuantity > Number(food.quantity)
+  ) {
+    setMessage(
+      `Enter a quantity greater than 0 and no more than ${food.quantity} ${food.unit}.`
+    );
+    return;
   }
-});
 
-      const data = await res.json();
+  setBusy(true);
+  setMessage("");
 
-      if (!res.ok) {
-        throw new Error(data.message || "Collection failed");
-      }
+  try {
+    const res = await fetch(`${API}/${food._id}/collect`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("foodwiseToken")}`,
+      },
+      body: JSON.stringify({ collectedQuantity }),
+    });
 
-      const refreshed = await loadListings();
+    const data = await res.json();
 
-setMessage(
-  refreshed
-    ? "Food collected successfully."
-    : "Collection confirmed, but the listing refresh failed."
-);
-    } catch (error) {
-      setMessage(error.message);
-    } finally {
-      setBusy(false);
+    if (!res.ok) {
+      throw new Error(data.message || "Collection failed");
     }
+
+    const refreshed = await loadListings();
+
+    setCollectionQuantities((previous) => {
+      const updated = { ...previous };
+      delete updated[food._id];
+      return updated;
+    });
+
+    setMessage(
+      refreshed
+        ? "Food receipt confirmed successfully."
+        : "Collection confirmed, but the listing refresh failed."
+    );
+  } catch (error) {
+    setMessage(error.message);
+  } finally {
+    setBusy(false);
   }
+}
 
   return (
     <section className="listing-panel redistribution-panel">
@@ -715,12 +739,39 @@ setMessage(
   )}
 </p>
 
-            <button
-              disabled={busy}
-              onClick={() => collectFood(food._id)}
-            >
-              Mark as Collected
-            </button>
+           {food.handoverAt ? (
+  <div className="collection-confirmation">
+    <label>
+      Actual quantity received ({food.unit})
+      <input
+        type="number"
+        min="0.01"
+        max={food.quantity}
+        step="0.01"
+        value={collectionQuantities[food._id] || ""}
+        onChange={(event) =>
+          setCollectionQuantities((previous) => ({
+            ...previous,
+            [food._id]: event.target.value,
+          }))
+        }
+        placeholder={`Maximum ${food.quantity}`}
+      />
+    </label>
+
+    <button
+      type="button"
+      disabled={busy}
+      onClick={() => collectFood(food)}
+    >
+      Confirm Receipt
+    </button>
+  </div>
+) : (
+  <p role="status">
+    Awaiting provider handover confirmation.
+  </p>
+)}
           </div>
         ))}
       </div>
@@ -767,13 +818,40 @@ setMessage(
           <div className="food-card-quantity">
             <span>Quantity collected</span>
             <strong>
-              {food.quantity} {food.unit}
+              {food.collectedQuantity ?? food.quantity} {food.unit}
             </strong>
           </div>
 
           <p>
             <strong>Status:</strong> Collected
           </p>
+
+          {food.receivedAt && (
+  <p>
+    <strong>Received on:</strong>{" "}
+    {new Date(food.receivedAt).toLocaleString()}
+  </p>
+)}
+{Array.isArray(food.collectionHistory) &&
+  food.collectionHistory.length > 0 && (
+    <div className="collection-timeline">
+      <strong>Collection timeline</strong>
+
+      {food.collectionHistory.map((event, index) => (
+        <p key={`${event.action}-${index}`}>
+                    <strong>
+            {event.action.replaceAll("_", " ").toUpperCase()}
+          </strong>
+          {" by "}
+          {event.actorRole || "Unknown role"}
+          {" — "}
+          {new Date(event.at).toLocaleString()}
+          {event.quantity != null &&
+            ` (${event.quantity} ${food.unit})`}
+        </p>
+      ))}
+    </div>
+  )}
 
           <RetailOffer food={food} />
         </div>

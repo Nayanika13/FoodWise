@@ -38,9 +38,36 @@ const retailInventorySchema = new mongoose.Schema(
       required: true,
     },
 
-    expiryDate: {
+      expiryDate: {
       type: Date,
       required: true,
+    },
+
+    expiryType: {
+      type: String,
+      enum: ["use_by", "best_before"],
+      default: "use_by",
+    },
+
+    pickupDeadlineAt: {
+      type: Date,
+    },
+
+    packagingCondition: {
+      type: String,
+      enum: ["intact", "damaged", "not_applicable"],
+      default: "intact",
+    },
+
+    handlingNotes: {
+      type: String,
+      trim: true,
+      maxlength: 500,
+    },
+
+    providerSafetyDeclaration: {
+      type: Boolean,
+      default: false,
     },
 
     originalPrice: {
@@ -54,11 +81,17 @@ const retailInventorySchema = new mongoose.Schema(
       min: 0,
     },
 
-    storageInfo: {
-      type: String,
-      required: true,
-      trim: true,
-    },
+   storageRequirement: {
+  type: String,
+  enum: ["ambient", "chilled", "frozen"],
+  default: "ambient",
+},
+
+storageInfo: {
+  type: String,
+  required: true,
+  trim: true,
+},
 
     listingId: {
       type: mongoose.Schema.Types.ObjectId,

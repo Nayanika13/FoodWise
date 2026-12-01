@@ -14,14 +14,24 @@ const emptyForm = {
   quantity: "",
   unit: "kg",
   sourceType: "mess",
-sourceName: "",
-retailOfferType: "",
-originalPrice: "",
-discountedPrice: "",
+  sourceName: "",
+  retailOfferType: "",
+  originalPrice: "",
+  discountedPrice: "",
+
   expiryAt: "",
+  expiryType: "use_by",
   cookedAt: "",
-   foodType: "veg",
+  preparedAt: "",
+  manufacturedAt: "",
+  pickupDeadlineAt: "",
+
+  foodType: "veg",
   storageRequirement: "",
+  packagingCondition: "intact",
+  handlingNotes: "",
+  providerSafetyDeclaration: false,
+
   pickupAddress: "",
   contactName: "",
   contactPhone: ""
@@ -43,6 +53,7 @@ const [photos, setPhotos] = useState([]);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [selectedListing, setSelectedListing] = useState(null);
+  const [workflowBusy, setWorkflowBusy] = useState(false);
 
   async function loadListings() {
     setLoading(true);
@@ -56,16 +67,53 @@ const [photos, setPhotos] = useState([]);
       if (!response.ok) {
         throw new Error("Could not load listings.");
       }
-
       const data = await response.json();
       setListings(data);
+      return true;
     } catch (err) {
       setError(err.message);
+      return false;
     } finally {
       setLoading(false);
     }
   }
 
+async function updateCollectionWorkflow(id, action) {
+  setWorkflowBusy(true);
+  setError("");
+  setSuccess("");
+
+  try {
+    const response = await fetch(`${API_URL}/${id}/${action}`, {
+      method: "PATCH",
+      headers: authHeaders(),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.message || data.error || "Collection update failed."
+      );
+    }
+
+       const refreshed = await loadListings();
+
+    if (refreshed) {
+      setSuccess(
+        action === "provider-ready"
+          ? "Food marked as ready for handover."
+          : "Food handover confirmed successfully."
+      );
+    } else {
+      setError("Update succeeded, but the listings could not be refreshed. Please reload.");
+    }
+  } catch (err) {
+    setError(err.message);
+  } finally {
+    setWorkflowBusy(false);
+  }
+}
   useEffect(() => {
     loadListings();
   }, []);
@@ -83,24 +131,76 @@ const [photos, setPhotos] = useState([]);
   setError("");
   setSuccess("");
 
-const cooked = new Date(`${form.cookedAt}T00:00:00`);
+const now = new Date();
+
 const expiry = new Date(`${form.expiryAt}T23:59:59`);
+const pickupDeadline = new Date(form.pickupDeadlineAt);
 
-const today = new Date();
-today.setHours(0, 0, 0, 0);
+const foodDate = form.sourceType === "retailer"
+  ? form.manufacturedAt
+  : form.cookedAt;
 
-if (cooked > today) {
-  setError("Manufacture or cooking date cannot be in the future.");
+const foodDateLabel = form.sourceType === "retailer"
+  ? "Manufacture"
+  : "Cooking / preparation";
+
+if (!foodDate) {
+  setError(`Please enter the ${foodDateLabel.toLowerCase()} date.`);
   return;
 }
 
-if (expiry < new Date()) {
-  setError("Expiry date must be today or later.");
+const foodDateValue = new Date(`${foodDate}T00:00:00`);
+
+if (Number.isNaN(foodDateValue.getTime()) || foodDateValue > now) {
+  setError(`${foodDateLabel} date cannot be in the future.`);
   return;
 }
 
-if (form.cookedAt > form.expiryAt) {
-  setError("Manufacture or cooking date cannot be after expiry date.");
+if (!form.expiryAt || Number.isNaN(expiry.getTime())) {
+  setError("Please enter a valid expiry date.");
+  return;
+}
+
+if (
+  form.expiryType === "use_by" &&
+  expiry <= now
+) {
+  setError("Food past its use-by date cannot be listed.");
+  return;
+}
+
+if (
+  form.expiryType === "use_by" &&
+  foodDateValue > expiry
+) {
+  setError("Food date cannot be after the expiry date.");
+  return;
+}
+
+if (
+  !form.pickupDeadlineAt ||
+  Number.isNaN(pickupDeadline.getTime()) ||
+  pickupDeadline <= now
+) {
+  setError("Pickup deadline must be in the future.");
+  return;
+}
+
+if (
+  form.expiryType === "use_by" &&
+  pickupDeadline > expiry
+) {
+  setError("Pickup deadline cannot be later than the use-by date.");
+  return;
+}
+
+if (form.packagingCondition === "damaged") {
+  setError("Food with damaged packaging cannot be listed.");
+  return;
+}
+
+if (!form.providerSafetyDeclaration) {
+  setError("Please confirm the food safety declaration.");
   return;
 }
 if (form.sourceType === "retailer") {
@@ -122,15 +222,25 @@ if (form.sourceType === "retailer") {
   return;
 }
 
-  const formElement = event.currentTarget;
-  const formData = new FormData();
+ const formElement = event.currentTarget;
+const formData = new FormData();
 
- Object.entries(form).forEach(([key, value]) => {
+Object.entries(form).forEach(([key, value]) => {
   const retailFields = [
     "retailOfferType",
     "originalPrice",
     "discountedPrice"
   ];
+
+  const dateFields = [
+    "expiryAt",
+    "pickupDeadlineAt",
+    "cookedAt",
+    "manufacturedAt",
+    "preparedAt"
+  ];
+
+  if (dateFields.includes(key)) return;
 
   if (retailFields.includes(key)) {
     if (form.sourceType !== "retailer") return;
@@ -144,12 +254,25 @@ if (form.sourceType === "retailer") {
   formData.append(key, value);
 });
 
- formData.set("expiryAt", expiry.toISOString());
-formData.set("cookedAt", cooked.toISOString());
-  photos.forEach((photo) => {
+// Send dates in a consistent ISO format
+formData.set("expiryAt", expiry.toISOString());
+formData.set("pickupDeadlineAt", pickupDeadline.toISOString());
+
+if (form.sourceType === "retailer") {
+  formData.set(
+    "manufacturedAt",
+    new Date(`${form.manufacturedAt}T00:00:00`).toISOString()
+  );
+} else {
+  formData.set(
+    "cookedAt",
+    new Date(`${form.cookedAt}T00:00:00`).toISOString()
+  );
+}
+
+photos.forEach((photo) => {
   formData.append("photo", photo);
 });
-
   setSaving(true);
 
   try {
@@ -359,22 +482,32 @@ formData.set("cookedAt", cooked.toISOString());
     required
   />
 </label>
+
 <h3 className="form-section-title">Food timing</h3>
-          
 
-
-        <label>
-  {form.sourceType === "retailer"
-    ? "Manufacture date"
-    : "Cooking date"}
-  <input
-    type="date"
-    name="cookedAt"
-    value={form.cookedAt}
-    onChange={updateField}
-    required
-  />
-</label>
+{form.sourceType !== "retailer" ? (
+  <label>
+    Cooking / preparation date
+    <input
+      type="date"
+      name="cookedAt"
+      value={form.cookedAt}
+      onChange={updateField}
+      required
+    />
+  </label>
+) : (
+  <label>
+    Manufacture date
+    <input
+      type="date"
+      name="manufacturedAt"
+      value={form.manufacturedAt}
+      onChange={updateField}
+      required
+    />
+  </label>
+)}
 
 <label>
   Expiry date
@@ -385,6 +518,73 @@ formData.set("cookedAt", cooked.toISOString());
     onChange={updateField}
     required
   />
+</label>
+
+<label>
+  Expiry type
+  <select
+    name="expiryType"
+    value={form.expiryType}
+    onChange={updateField}
+    required
+  >
+    <option value="use_by">Use-by date</option>
+    <option value="best_before">Best-before date</option>
+  </select>
+</label>
+
+<label>
+  Pickup deadline
+  <input
+    type="datetime-local"
+    name="pickupDeadlineAt"
+    value={form.pickupDeadlineAt}
+    onChange={updateField}
+    required
+  />
+</label>
+
+<h3 className="form-section-title">Food safety & handling</h3>
+
+<label>
+  Packaging condition
+  <select
+    name="packagingCondition"
+    value={form.packagingCondition}
+    onChange={updateField}
+    required
+  >
+    <option value="intact">Intact</option>
+    <option value="not_applicable">Not applicable</option>
+    <option value="damaged">Damaged</option>
+  </select>
+</label>
+
+<label>
+  Handling instructions
+  <textarea
+    name="handlingNotes"
+    value={form.handlingNotes}
+    onChange={updateField}
+    maxLength={500}
+    placeholder="Mention handling instructions, storage precautions or allergen information"
+  />
+</label>
+
+<label className="safety-declaration">
+  <input
+    type="checkbox"
+    name="providerSafetyDeclaration"
+    checked={form.providerSafetyDeclaration}
+    onChange={(event) =>
+      setForm((previous) => ({
+        ...previous,
+        providerSafetyDeclaration: event.target.checked
+      }))
+    }
+    required
+  />
+  I confirm that the food information provided is accurate and that the food has been handled and stored as described.
 </label>
 
 
@@ -456,7 +656,7 @@ formData.set("cookedAt", cooked.toISOString());
         {error && <p role="alert">{error}</p>}
       </div>
 
-      <h2>Available food</h2>
+      <h2>My Food Listings</h2>
 
       <button onClick={loadListings} disabled={loading}>
         Refresh listings
@@ -491,14 +691,70 @@ formData.set("cookedAt", cooked.toISOString());
     Expires: {new Date(listing.expiryAt).toLocaleString()}
   </p>
 
-  <span>{listing.status}</span>
+  <div className="provider-collection-status">
+  <strong>Status: {listing.status}</strong>
 
+  {listing.providerReadyAt && (
+    <p>
+      Ready for handover:{" "}
+      {new Date(listing.providerReadyAt).toLocaleString()}
+    </p>
+  )}
+
+  {listing.handoverAt && (
+    <p>
+      Handover confirmed:{" "}
+      {new Date(listing.handoverAt).toLocaleString()}
+    </p>
+  )}
+
+  {listing.handoverAt && listing.status === "reserved" && (
+    <p role="status">
+      Awaiting NGO confirmation of food receipt.
+    </p>
+  )}
+
+  {listing.status === "collected" && listing.receivedAt && (
+    <p role="status">
+      NGO confirmed receipt on{" "}
+      {new Date(listing.receivedAt).toLocaleString()}.
+      Actual quantity: {listing.collectedQuantity} {listing.unit}.
+    </p>
+  )}
+</div>
+
+{listing.status === "reserved" && !listing.providerReadyAt && (
   <button
     type="button"
-    onClick={() => setSelectedListing(listing)}
+    disabled={workflowBusy}
+    onClick={() =>
+      updateCollectionWorkflow(listing._id, "provider-ready")
+    }
   >
-    View food details
+    {workflowBusy ? "Updating..." : "Mark Ready for Handover"}
   </button>
+)}
+
+{listing.status === "reserved" &&
+  listing.providerReadyAt &&
+  !listing.handoverAt && (
+    <button
+      type="button"
+      disabled={workflowBusy}
+      onClick={() =>
+        updateCollectionWorkflow(listing._id, "handover")
+      }
+    >
+      {workflowBusy ? "Updating..." : "Confirm Handover"}
+    </button>
+)}
+
+<button
+  type="button"
+  onClick={() => setSelectedListing(listing)}
+>
+  View food details
+</button>
 </article>
           ))}
         </div>
@@ -524,10 +780,43 @@ formData.set("cookedAt", cooked.toISOString());
       )}
 
       <p>Quantity: {selectedListing.quantity} {selectedListing.unit}</p>
-    <p>Food type: {selectedListing.foodType || "Not provided"}</p>
+
+<p>Food type: {selectedListing.foodType || "Not provided"}</p>
+
 <p>
   Storage requirement:{" "}
   {selectedListing.storageRequirement || "Not specified"}
+</p>
+
+<p>
+  Expiry type:{" "}
+  {selectedListing.expiryType === "best_before"
+    ? "Best before"
+    : "Use by"}
+</p>
+
+<p>
+  Packaging condition:{" "}
+  {selectedListing.packagingCondition || "Not provided"}
+</p>
+
+<p>
+  Handling instructions:{" "}
+  {selectedListing.handlingNotes || "No additional instructions"}
+</p>
+
+<p>
+  Provider safety declaration:{" "}
+  {selectedListing.providerSafetyDeclaration
+    ? "Confirmed"
+    : "Not confirmed"}
+</p>
+
+<p>
+  Pickup deadline:{" "}
+  {selectedListing.pickupDeadlineAt
+    ? new Date(selectedListing.pickupDeadlineAt).toLocaleString()
+    : "Not provided"}
 </p>
       <p>Source: {selectedListing.sourceName}</p>
       <p>Source type: {selectedListing.sourceType}</p>

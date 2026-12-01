@@ -27,8 +27,14 @@ const allowedFields = [
   "unit",
   "manufactureDate",
   "expiryDate",
+  "expiryType",
+  "pickupDeadlineAt",
+  "packagingCondition",
+  "handlingNotes",
+  "providerSafetyDeclaration",
   "originalPrice",
   "discountedPrice",
+  "storageRequirement",
   "storageInfo",
 ];
 
@@ -169,14 +175,7 @@ router.post("/:id/publish", async (req, res) => {
       });
     }
 
-    const today = new Date();
-    today.setUTCHours(0, 0, 0, 0);
 
-    if (item.expiryDate < today) {
-      return res.status(400).json({
-        error: "Expired inventory cannot be published",
-      });
-    }
 
     const { offerType, foodType } = req.body;
 
@@ -200,30 +199,115 @@ router.post("/:id/publish", async (req, res) => {
       });
     }
 
-    const listing = await FoodListing.create({
-      foodName: item.productName,
-      quantity: item.quantity,
-      unit: item.unit,
-      sourceType: "retailer",
-      sourceName: req.institution.institutionName,
-      institutionId: req.institution._id,
-      inventoryId: item._id,
-      expiryAt: item.expiryDate,
-      cookedAt: item.manufactureDate,
-      foodType: foodType || "other",
-      pickupAddress: req.institution.address,
-      contactName: req.institution.contactName,
-      contactPhone: req.institution.contactPhone,
-      retailOfferType: offerType,
-      originalPrice:
-        offerType === "discounted"
-          ? item.originalPrice
-          : undefined,
-      discountedPrice:
-        offerType === "discounted"
-          ? item.discountedPrice
-          : undefined,
-    });
+    if (item.providerSafetyDeclaration !== true) {
+  return res.status(400).json({
+    error: "Please confirm the food safety declaration before publishing",
+  });
+}
+
+if (item.packagingCondition === "damaged") {
+  return res.status(400).json({
+    error: "Food with damaged packaging cannot be published",
+  });
+}
+const storageRequirement =
+  item.storageRequirement || "ambient";
+
+if (
+  !["ambient", "chilled", "frozen"].includes(storageRequirement)
+) {
+  return res.status(400).json({
+    error: "Select a valid storage requirement",
+  });
+}
+
+if (!item.pickupDeadlineAt) {
+  return res.status(400).json({
+    error: "A pickup deadline is required before publishing",
+  });
+}
+
+if (new Date(item.pickupDeadlineAt) <= new Date()) {
+  return res.status(400).json({
+    error: "Pickup deadline must be in the future",
+  });
+}
+if (
+  !item.manufactureDate ||
+  new Date(item.manufactureDate) > new Date()
+) {
+  return res.status(400).json({
+    error: "A valid manufacture date that is not in the future is required",
+  });
+}
+if (
+  !item.expiryDate ||
+  new Date(item.expiryDate) < new Date(item.manufactureDate)
+) {
+  return res.status(400).json({
+    error: "Expiry date cannot be before the manufacture date",
+  });
+}
+
+if (item.expiryType === "use_by" && item.expiryDate <= new Date()) {
+  return res.status(400).json({
+    error: "Food past its use-by date cannot be published",
+  });
+}
+
+if (
+  item.expiryType === "use_by" &&
+  new Date(item.pickupDeadlineAt) > new Date(item.expiryDate)
+) {
+  return res.status(400).json({
+    error: "Pickup deadline cannot be later than the use-by date",
+  });
+}
+const listing = await FoodListing.create({
+  foodName: item.productName,
+  quantity: item.quantity,
+  unit: item.unit,
+  sourceType: "retailer",
+  sourceName: req.institution.institutionName,
+  institutionId: req.institution._id,
+  inventoryId: item._id,
+
+  expiryAt: item.expiryDate,
+  manufacturedAt: item.manufactureDate,
+  expiryType: item.expiryType || "use_by",
+pickupDeadlineAt: item.pickupDeadlineAt,
+
+  storageRequirement,
+  handlingNotes: [
+    item.storageInfo,
+    item.handlingNotes,
+  ]
+    .filter(Boolean)
+    .join(" | "),
+
+  packagingCondition: item.packagingCondition || "intact",
+  providerSafetyDeclaration:
+    item.providerSafetyDeclaration === true,
+  safetyDeclaredAt:
+    item.providerSafetyDeclaration === true
+      ? new Date()
+      : undefined,
+
+  foodType: foodType || "other",
+  pickupAddress: req.institution.address,
+  contactName: req.institution.contactName,
+  contactPhone: req.institution.contactPhone,
+
+  retailOfferType: offerType,
+  originalPrice:
+    offerType === "discounted"
+      ? item.originalPrice
+      : undefined,
+  discountedPrice:
+    offerType === "discounted"
+      ? item.discountedPrice
+      : undefined,
+});
 
     item.listingId = listing._id;
     await item.save();

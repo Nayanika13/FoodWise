@@ -15,10 +15,28 @@ router.get("/", async (req, res) => {
       });
     }
 
-    const listings = await FoodListing.find({
-      status: "available",
-      expiryAt: { $gt: new Date() }
-    }).lean();
+   const now = new Date();
+
+const listings = await FoodListing.find({
+  status: "reserved",
+pickupDeadlineAt: { $gt: now },
+$or: [
+  { expiryType: "best_before" },
+  {
+    expiryType: { $ne: "best_before" },
+    expiryAt: { $gt: now }
+  }
+],
+providerReadyAt: { $exists: false },
+  packagingCondition: { $in: ["intact", "not_applicable"] },
+  $or: [
+    { expiryType: "best_before" },
+    {
+      expiryType: { $ne: "best_before" },
+      expiryAt: { $gt: now }
+    }
+  ]
+}).lean();
 
     const matches = matchListings(
       listings,

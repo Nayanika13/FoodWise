@@ -5,38 +5,83 @@ function matchListings(listings, preferences = {}) {
   const preferredUnit = preferences.preferredUnit || "";
   const serviceArea = (preferences.serviceArea || "").trim().toLowerCase();
 
-  return listings
-    .filter((listing) => {
-      if (
-        acceptedTypes.length > 0 &&
-        !acceptedTypes.includes(listing.foodType)
-      ) {
-        return false;
-      }
+ return listings
+  .filter((listing) => {
+    const now = new Date();
 
-      const offerType =
-        listing.retailOfferType === "discounted" ? "discounted" : "free";
+    // Exclude listings that are not available
+    if (listing.status !== "available") {
+      return false;
+    }
 
-      if (pricePreference === "free" && offerType !== "free") {
-        return false;
-      }
+    // Require a valid future pickup deadline
+    const pickupDeadline = new Date(listing.pickupDeadlineAt);
 
-         if (pricePreference === "discounted" && offerType !== "discounted") {
-        return false;
-      }
+    if (
+      !listing.pickupDeadlineAt ||
+      Number.isNaN(pickupDeadline.getTime()) ||
+      pickupDeadline <= now
+    ) {
+      return false;
+    }
 
-      // Exclude listings with unknown or incompatible storage
-      const storageCapabilities = preferences.storageCapabilities || [];
+    // Require provider safety declaration
+    if (listing.providerSafetyDeclaration !== true) {
+      return false;
+    }
 
-      if (
-        !listing.storageRequirement ||
-        !storageCapabilities.includes(listing.storageRequirement)
-      ) {
-        return false;
-      }
+    // Exclude damaged or unknown packaging
+    if (
+      !["intact", "not_applicable"].includes(
+        listing.packagingCondition
+      )
+    ) {
+      return false;
+    }
 
-      return true;
-    })
+    // Enforce use-by expiry, but distinguish best-before
+    const expiryDate = new Date(listing.expiryAt);
+
+    if (
+      listing.expiryType !== "best_before" &&
+      (
+        Number.isNaN(expiryDate.getTime()) ||
+        expiryDate <= now
+      )
+    ) {
+      return false;
+    }
+
+    if (
+      acceptedTypes.length > 0 &&
+      !acceptedTypes.includes(listing.foodType)
+    ) {
+      return false;
+    }
+
+    const offerType =
+      listing.retailOfferType === "discounted" ? "discounted" : "free";
+
+    if (pricePreference === "free" && offerType !== "free") {
+      return false;
+    }
+
+    if (pricePreference === "discounted" && offerType !== "discounted") {
+      return false;
+    }
+
+    // Exclude unknown or incompatible storage
+    const storageCapabilities = preferences.storageCapabilities || [];
+
+    if (
+      !listing.storageRequirement ||
+      !storageCapabilities.includes(listing.storageRequirement)
+    ) {
+      return false;
+    }
+
+    return true;
+  })
     .map((listing) => {
       let score = 0;
       let possible = 0;
@@ -89,19 +134,19 @@ function matchListings(listings, preferences = {}) {
       score += 10;
       reasons.push("Storage requirement compatible");
 
-      possible += 10;
+    possible += 10;
 
-      const hoursRemaining =
-        (new Date(listing.expiryAt).getTime() - Date.now()) /
-        (1000 * 60 * 60);
+const hoursRemaining =
+  (new Date(listing.pickupDeadlineAt).getTime() - Date.now()) /
+  (1000 * 60 * 60);
 
-      if (hoursRemaining <= 24) {
-        score += 10;
-        reasons.push("Urgent expiry: within 24 hours");
-      } else if (hoursRemaining <= 48) {
-        score += 5;
-      }
-
+if (hoursRemaining <= 24) {
+  score += 10;
+  reasons.push("Urgent pickup: deadline within 24 hours");
+} else if (hoursRemaining <= 48) {
+  score += 5;
+  reasons.push("Pickup deadline within 48 hours");
+}
       return {
         listing,
         matchScore: Math.round((score / possible) * 100),

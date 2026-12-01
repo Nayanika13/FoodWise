@@ -1378,3 +1378,116 @@ img {
     box-sizing: border-box;
   }
 }
+/* FoodWise collection confirmation */
+.collection-confirmation {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 16px;
+  background: #f3f7f1;
+  border: 1px solid #dce8d8;
+  border-radius: 12px;
+}
+
+.collection-confirmation label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #34483a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.collection-confirmation input {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid #cbd8c8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #26382b;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.collection-confirmation input:focus {
+  outline: 2px solid #789b78;
+  outline-offset: 2px;
+}
+
+.collection-confirmation button {
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #285b3d;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.collection-confirmation button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Collection audit timeline */
+.collection-timeline {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #e1e8df;
+  border-radius: 12px;
+  background: #f8faf7;
+}
+
+.collection-timeline > strong {
+  display: block;
+  margin-bottom: 12px;
+  color: #285b3d;
+  font-size: 14px;
+}
+
+.collection-timeline p {
+  margin: 0;
+  padding: 10px 0;
+  border-top: 1px solid #e5ebe3;
+  color: #526156;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .collection-confirmation,
+  .collection-timeline {
+    padding: 12px;
+  }
+
+  .collection-confirmation button {
+    width: 100%;
+  }
+}
+/* Provider collection workflow status */
+.provider-collection-status {
+  margin: 14px 0;
+  padding: 14px;
+  background: #f3f7f1;
+  border: 1px solid #dce8d8;
+  border-radius: 10px;
+}
+
+.provider-collection-status > strong {
+  display: block;
+  margin-bottom: 8px;
+  color: #285b3d;
+  text-transform: capitalize;
+}
+
+.provider-collection-status p {
+  margin: 6px 0 0;
+  color: #526156;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}

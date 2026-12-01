@@ -348,3 +348,62 @@
   padding-top: 16px;
   border-top: 1px solid #d8e1d4;
 }
+
+/* Food safety form controls */
+.retail-inventory .inventory-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid #b8cbb8;
+  border-radius: 9px;
+  background: #fff;
+  color: #26332d;
+  font: inherit;
+  resize: vertical;
+  min-height: 80px;
+}
+
+.retail-inventory .inventory-form input:focus,
+.retail-inventory .inventory-form select:focus,
+.retail-inventory .inventory-form textarea:focus {
+  outline: 2px solid #9bb99a;
+  outline-offset: 1px;
+}
+
+.retail-inventory .inventory-form .safety-declaration {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 15px;
+  background: #eaf1e6;
+  border: 1px solid #cbdac5;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+.retail-inventory .safety-declaration input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  margin: 2px 0 0;
+  accent-color: #254b38;
+}
+
+.retail-inventory .inventory-form input[type="date"],
+.retail-inventory .inventory-form input[type="datetime-local"] {
+  min-width: 0;
+  font: inherit;
+}
+
+@media (max-width: 600px) {
+  .retail-inventory .inventory-form {
+    grid-template-columns: 1fr;
+  }
+
+  .retail-inventory .inventory-form .full-width {
+    grid-column: 1;
+  }
+}
