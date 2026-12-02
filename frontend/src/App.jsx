@@ -13,7 +13,12 @@ import DashboardOverview from "./DashboardOverview";
 import MealRecords from "./MealRecords";
 import Forecasting from "./Forecasting";
 import "./App.css";
-
+import UserManagement from "./UserManagement";
+import PlatformMonitoring from "./PlatformMonitoring";
+import ImpactAnalytics from "./ImpactAnalytics";
+import AuditLogs from "./AuditLogs";
+import AdminDashboard from "./AdminDashboard";
+import ForecastPerformance from "./ForecastPerformance";
 const modules = {
   Provider: [
     "Dashboard", "Meal Records", "Surplus Listings", "Forecasting"
@@ -23,6 +28,14 @@ const modules = {
   ],
   NGO: [
     "Dashboard", "Marketplace", "Claims", "Collections"
+  ],
+  Admin: [
+    "Dashboard",
+    "User Management",
+    "Platform Monitoring",
+    "Impact Analytics",
+    "Forecast Performance",
+    "Audit Logs"
   ]
 };
 
@@ -35,7 +48,12 @@ const icons = {
   "Expiry Tracking": ClipboardList,
   Marketplace: Store,
   Claims: HandHeart,
-  Collections: PackageCheck
+  Collections: PackageCheck,
+    "User Management": Users,
+  "Platform Monitoring": ChartNoAxesCombined,
+  "Impact Analytics": Sprout,
+  "Forecast Performance": ChartNoAxesCombined,
+  "Audit Logs": ClipboardList
 };
 
 function readSession() {
@@ -264,7 +282,22 @@ export default function App() {
   const pages = modules[role];
 
   function content() {
-    if (active === "Dashboard") {
+    if (active === "User Management" && role === "Admin") {
+  return <UserManagement />;}
+  if (active === "Platform Monitoring" && role === "Admin") {
+  return <PlatformMonitoring />;
+}
+if (active === "Impact Analytics" && role === "Admin") {
+  return <ImpactAnalytics />;
+}
+if (active === "Forecast Performance" && role === "Admin") {
+  return <ForecastPerformance />;
+}
+if (active === "Audit Logs" && role === "Admin") {
+  return <AuditLogs />;
+}
+
+    if (active === "Dashboard" && role !== "Admin") {
       return (
         <DashboardOverview
           institution={institution}
@@ -274,6 +307,15 @@ export default function App() {
         />
       );
     }
+
+if (active === "Dashboard" && role === "Admin") {
+  return (
+    <AdminDashboard
+      modules={pages}
+      setActive={setActive}
+    />
+  );
+}
     if (active === "Meal Records") return <MealRecords />;
     if (active === "Forecasting") return <Forecasting />;
 if (active === "Surplus Listings") {

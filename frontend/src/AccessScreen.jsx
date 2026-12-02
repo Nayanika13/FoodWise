@@ -94,16 +94,15 @@ export default function AccessScreen({ mode, navigate }) {
           </p>
 
           <form onSubmit={submit}>
-          {!isLogin && (
-  <label>
-    Workspace
-    <select name="role" value={form.role} onChange={update}>
-      <option value="Provider">Food provider</option>
-      <option value="Retailer">Retailer</option>
-      <option value="NGO">NGO</option>
-    </select>
-  </label>
-)}
+          <label>
+  Workspace
+  <select name="role" value={form.role} onChange={update}>
+    <option value="Provider">Food provider</option>
+    <option value="Retailer">Retailer</option>
+    <option value="NGO">NGO</option>
+    {isLogin && <option value="Admin">Administrator</option>}
+  </select>
+</label>
 
 {!isLogin && (
   <>

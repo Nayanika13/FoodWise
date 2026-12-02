@@ -16,8 +16,14 @@ module.exports = async function requireAuth(req, res, next) {
 
     const institution = await Institution.findById(decoded.sub);
 
-    if (!institution) {
+      if (!institution) {
       return res.status(401).json({ error: "Account not found" });
+    }
+
+    if (institution.accountStatus === "suspended") {
+      return res.status(403).json({
+        error: "This account has been suspended. Contact the administrator."
+      });
     }
 
     req.institution = institution;

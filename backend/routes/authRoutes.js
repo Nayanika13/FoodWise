@@ -133,12 +133,18 @@ router.post("/login", async (req, res) => {
       role
     }).select("+passwordHash");
 
-    if (
+      if (
       !institution ||
       !(await bcrypt.compare(password, institution.passwordHash))
     ) {
       return res.status(401).json({
         message: "Invalid login details or workspace"
+      });
+    }
+
+    if (institution.accountStatus === "suspended") {
+      return res.status(403).json({
+        message: "This account has been suspended. Contact the administrator."
       });
     }
 

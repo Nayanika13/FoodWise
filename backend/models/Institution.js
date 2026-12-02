@@ -8,8 +8,14 @@ const institutionSchema = new mongoose.Schema(
       trim: true
     },
     role: {
+  type: String,
+  enum: ["Provider", "Retailer", "NGO", "Admin"],
+  required: true
+},
+    accountStatus: {
       type: String,
-      enum: ["Provider", "Retailer", "NGO"],
+      enum: ["active", "suspended"],
+      default: "active",
       required: true
     },
     institutionType: {
