@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 
 import AccessScreen from "./AccessScreen";
+import LandingScreen from "./LandingScreen";
 import SurplusListings from "./SurplusListings";
 import RetailExpiryTracking from "./RetailExpiryTracking";
 import Redistribution from "./Redistribution";
@@ -264,7 +265,7 @@ export default function App() {
 
   if (!session) {
     if (screen === "Landing") {
-      return <Landing navigate={navigate} />;
+      return <LandingScreen navigate={navigate} />;
     }
 
     return (

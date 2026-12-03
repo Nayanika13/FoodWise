@@ -1263,3 +1263,41 @@
   font-size: 0.78rem;
   line-height: 1.4;
 }
+/* Food safety section alignment */
+.listing-module .listing-form > label:has([name="packagingCondition"]),
+.listing-module .listing-form > label:has([name="handlingNotes"]) {
+  align-self: start;
+  width: 100%;
+}
+
+.listing-module .listing-form > label.safety-declaration {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  margin: 4px 0 0;
+  padding: 12px 14px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--forest-900);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.listing-module .listing-form > label.safety-declaration input[type="checkbox"] {
+  flex: 0 0 16px;
+  width: 16px;
+  min-width: 16px;
+  height: 16px;
+  min-height: 16px;
+  margin: 2px 0 0;
+  padding: 0;
+  accent-color: var(--forest-700);
+  cursor: pointer;
+}

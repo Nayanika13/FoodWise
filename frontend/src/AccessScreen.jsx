@@ -1,6 +1,12 @@
-
-import { useState } from "react";
-import { ArrowLeft, ArrowRight, Leaf, ShieldCheck, Sprout } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  ShieldCheck,
+  Sprout
+} from "lucide-react";
 import "./AccessScreen.css";
 
 const API = "http://localhost:5000/api/auth";
@@ -17,20 +23,48 @@ const initial = {
 };
 
 export default function AccessScreen({ mode, navigate }) {
-  const [form, setForm] = useState(initial);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+ const [form, setForm] = useState(initial);
+const [error, setError] = useState("");
+const [loading, setLoading] = useState(false);
+
+const [confirmPassword, setConfirmPassword] = useState("");
+const [showPassword, setShowPassword] = useState(false);
+const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const isLogin = mode === "Login";
+  useEffect(() => {
+  if (isLogin) return;
+
+  try {
+    const savedDetails = localStorage.getItem("foodwiseSignupDetails");
+
+    if (savedDetails) {
+      const parsedDetails = JSON.parse(savedDetails);
+
+      setForm({
+        ...initial,
+        ...parsedDetails,
+        password: ""
+      });
+    }
+  } catch {
+    localStorage.removeItem("foodwiseSignupDetails");
+  }
+}, [isLogin]);
 
   function update(event) {
     const { name, value } = event.target;
     setForm(previous => ({ ...previous, [name]: value }));
   }
+async function submit(event) {
+  event.preventDefault();
+  setError("");
 
-  async function submit(event) {
-    event.preventDefault();
-    setError("");
-    setLoading(true);
+  if (!isLogin && form.password !== confirmPassword) {
+    setError("Passwords do not match. Please check both fields.");
+    return;
+  }
+
+  setLoading(true);
 
     try {
       const response = await fetch(
@@ -51,6 +85,22 @@ export default function AccessScreen({ mode, navigate }) {
       if (!data.token || !data.institution) {
         throw new Error("The server did not return a valid institution session.");
       }
+      if (!isLogin) {
+  const reusableDetails = {
+    institutionName: form.institutionName,
+    role: form.role,
+    institutionType: form.institutionType,
+    contactName: form.contactName,
+    contactPhone: form.contactPhone,
+    address: form.address,
+    email: form.email
+  };
+
+  localStorage.setItem(
+    "foodwiseSignupDetails",
+    JSON.stringify(reusableDetails)
+  );
+}
 
       sessionStorage.setItem("foodwiseToken", data.token);
       sessionStorage.setItem(
@@ -109,7 +159,9 @@ export default function AccessScreen({ mode, navigate }) {
 
                 <label>Institution name
                   <input name="institutionName" value={form.institutionName}
-                    onChange={update} required />
+                    onChange={update} required 
+                   autoComplete="organization"
+                   />
                 </label>
 
                 <label>Institution type
@@ -120,30 +172,80 @@ export default function AccessScreen({ mode, navigate }) {
 
                 <label>Contact name
                   <input name="contactName" value={form.contactName}
-                    onChange={update} required />
+                    onChange={update} required
+                    autoComplete="name"
+                    />
                 </label>
 
                 <label>Contact phone
                   <input name="contactPhone" value={form.contactPhone}
-                    onChange={update} required />
+                    onChange={update} required 
+                    autoComplete="tel"
+                    />
                 </label>
 
                 <label>Institution address
                   <textarea name="address" value={form.address}
-                    onChange={update} required />
+                    onChange={update} required 
+                    autoComplete="street-addredd"
+                    />
                 </label>
               </>
             )}
 
             <label>Email
               <input type="email" name="email" value={form.email}
-                onChange={update} required />
+                onChange={update} required
+                autoComplete="emil"
+                />
             </label>
 
-            <label>Password
-              <input type="password" name="password" value={form.password}
-                onChange={update} required />
-            </label>
+           <label>
+  Password
+  <div className="access-password-wrap">
+    <input
+      type={showPassword ? "text" : "password"}
+      name="password"
+      value={form.password}
+      onChange={update}
+      required
+      autoComplete={isLogin ? "current-password" : "new-password"}
+    />
+    <button
+      type="button"
+      className="access-password-toggle"
+      onClick={() => setShowPassword(previous => !previous)}
+      aria-label={showPassword ? "Hide password" : "Show password"}
+    >
+      {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+    </button>
+  </div>
+</label>
+
+{!isLogin && (
+  <label>
+    Confirm Password
+    <div className="access-password-wrap">
+      <input
+        type={showConfirmPassword ? "text" : "password"}
+        value={confirmPassword}
+        onChange={(event) => setConfirmPassword(event.target.value)}
+        required
+        autoComplete="new-password"
+      />
+      <button
+        type="button"
+        className="access-password-toggle"
+        onClick={() => setShowConfirmPassword(previous => !previous)}
+        aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+      >
+        {showConfirmPassword
+          ? <EyeOff size={19} />
+          : <Eye size={19} />}
+      </button>
+    </div>
+  </label>
+)}
 
             {error && <p className="access-error" role="alert">{error}</p>}
 
