@@ -2,9 +2,8 @@ import { useEffect, useState } from "react";
 import "./SurplusListings.css";
 import NgoPreferences from "./NgoPreferences";
 
-
-const API = "http://localhost:5000/api/listings";
-const BACKEND = "http://localhost:5000";
+import { API_ROOT, backendUrl } from "./api";
+const API = `${API_ROOT}/listings`;
 
 function getFoodPhotos(food) {
   if (Array.isArray(food.photoUrls) && food.photoUrls.length > 0) {
@@ -36,10 +35,7 @@ function FoodPhoto({ food, gallery = false }) {
 
   if (photos.length === 0) return null;
 
-  const BACKEND = "http://localhost:5000";
-
-  const photoUrl = (url) =>
-    url.startsWith("http") ? url : `${BACKEND}${url}`;
+ const photoUrl = (url) => backendUrl(url);
 
   const visiblePhotos = gallery ? photos : [photos[0]];
 
@@ -289,7 +285,7 @@ async function loadListings() {
     // Load NGO recommendations separately.
     try {
       const matchResponse = await fetch(
-        "http://localhost:5000/api/ngo-matches",
+        `${API_ROOT}/ngo-matches`,
         { headers }
       );
 

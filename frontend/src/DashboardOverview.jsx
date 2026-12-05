@@ -1,3 +1,4 @@
+import { API_ROOT } from "./api";
 import { useCallback, useEffect, useState } from "react";
 import {
   ArrowRight, Clock3, HandHeart, LayoutDashboard,
@@ -19,7 +20,7 @@ export default function DashboardOverview({
     try {
       const token = sessionStorage.getItem("foodwiseToken");
       const response = await fetch(
-        "http://localhost:5000/api/listings/summary",
+        `${API_ROOT}/listings/summary`,
         {
           headers: { Authorization: `Bearer ${token}` },
           signal

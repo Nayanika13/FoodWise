@@ -8,8 +8,9 @@ import {
   Sprout
 } from "lucide-react";
 import "./AccessScreen.css";
+import { API_ROOT } from "./api";
 
-const API = "http://localhost:5000/api/auth";
+const API = `${API_ROOT}/auth`;
 
 const initial = {
   institutionName: "",

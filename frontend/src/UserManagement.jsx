@@ -11,8 +11,9 @@ import {
 } from "./components/UI";
 
 import "./UserManagement.css";
+import { API_ROOT } from "./api";
 
-const API = "http://localhost:5000/api/admin";
+const API = `${API_ROOT}/admin`;
 
 function getToken() {
   return sessionStorage.getItem("foodwiseToken");

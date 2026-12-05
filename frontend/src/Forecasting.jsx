@@ -1,3 +1,4 @@
+import { API_ROOT } from "./api";
 import ForecastHistory from "./ForecastHistory";
 import MealPlanner from "./MealPlanner";
 import { useEffect, useState } from "react";
@@ -18,7 +19,7 @@ export default function Forecasting() {
       const token = sessionStorage.getItem("foodwiseToken");
 
       const response = await fetch(
-        "http://localhost:5000/api/forecasting",
+    `${API_ROOT}/forecasting`,
         {
           headers: {
             Authorization: `Bearer ${token}`,

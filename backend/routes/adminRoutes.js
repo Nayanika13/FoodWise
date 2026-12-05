@@ -7,6 +7,7 @@ const AuditLog = require("../models/AuditLog");
 const FoodListing = require("../models/FoodListing");
 const MealRecord = require("../models/MealRecord");
 const router = express.Router();
+const { AI_SERVICE_URL } = require("../config");
 
 
 // Protect every endpoint in this router.
@@ -297,7 +298,7 @@ router.get("/audit-logs", async (req, res) => {
 });
 router.get("/monitoring", async (req, res) => {
   try {
-    const aiHealthPromise = fetch("http://127.0.0.1:8000/health", {
+   const aiHealthPromise = fetch(`${AI_SERVICE_URL}/health`, {
       signal: AbortSignal.timeout(3000)
     })
       .then(async (response) => {

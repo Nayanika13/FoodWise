@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import "./SurplusListings.css";
+import "./SurplusListings.css";
+import { API_ROOT, backendUrl } from "./api";
 
-const API_URL = "http://localhost:5000/api/listings";
+const API_URL = `${API_ROOT}/listings`;
 
 function authHeaders() {
   return {
@@ -773,7 +775,7 @@ photos.forEach((photo) => {
 
       {selectedListing.photoUrl && (
         <img
-          src={`http://localhost:5000${selectedListing.photoUrl}`}
+          src={backendUrl(selectedListing.photoUrl)}
           alt={`Food listing: ${selectedListing.foodName}`}
           className="listing-detail-photo"
         />

@@ -16,8 +16,9 @@ import {
 
 import { Badge, Button, Card, PageHeader } from "./components/UI";
 import "./ForecastPerformance.css";
+import { API_ROOT } from "./api";
 
-const API = "http://localhost:5000/api/admin";
+const API = `${API_ROOT}/admin`;
 
 function formatNumber(value) {
   return new Intl.NumberFormat("en-IN", {

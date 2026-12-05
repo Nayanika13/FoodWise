@@ -3,6 +3,8 @@ require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
+const path = require("path");
+const { AI_SERVICE_URL } = require("./config");
 
 const authRouter = require("./routes/authRoutes");
 const foodListingsRouter = require("./routes/foodListings");
@@ -14,13 +16,30 @@ const adminRouter = require("./routes/adminRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const allowedOrigins = (
+  process.env.CORS_ORIGIN ||
+  "http://localhost:5173,http://127.0.0.1:5173"
+)
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
 // Middleware must come before the routes
-app.use(cors());
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("Not allowed by CORS"));
+    },
+  })
+);
 app.use(express.json());
 
 // Serve uploaded food photos
-app.use("/uploads", express.static("uploads"));
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // API routes
 app.use("/api/auth", authRouter);
@@ -46,7 +65,7 @@ app.get("/api/health", (req, res) => {
 // AI service health check
 app.get("/api/ai/health", async (req, res) => {
   try {
-    const response = await fetch("http://127.0.0.1:8000/health");
+  const response = await fetch(`${AI_SERVICE_URL}/health`);
 
     if (!response.ok) {
       return res.status(502).json({

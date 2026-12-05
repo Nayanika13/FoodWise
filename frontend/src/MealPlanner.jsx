@@ -1,7 +1,7 @@
 import { useState } from "react";
 import "./MealPlanner.css";
-
-const API = "http://localhost:5000/api/forecasting/predict";
+import { API_ROOT } from "./api";
+const API = `${API_ROOT}/forecasting/predict`;
 
 export default function MealPlanner() {
   const [mealType, setMealType] = useState("Lunch");

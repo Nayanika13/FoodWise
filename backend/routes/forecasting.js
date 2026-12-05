@@ -3,6 +3,7 @@ const router = express.Router();
 
 const MealRecord = require("../models/MealRecord");
 const requireAuth = require("../middleware/requireAuth");
+const { AI_SERVICE_URL } = require("../config");
 
 router.use(requireAuth);
 
@@ -43,7 +44,7 @@ router.get("/", async (req, res) => {
     let aiResponse;
 
     try {
-      aiResponse = await fetch("http://127.0.0.1:8000/forecast", {
+      aiResponse = await fetch(`${AI_SERVICE_URL}/forecast`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -108,7 +109,7 @@ router.post("/predict", async (req, res) => {
       unit
     }).lean();
 
-    const response = await fetch("http://127.0.0.1:8000/predict", {
+  const response = await fetch(`${AI_SERVICE_URL}/predict`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"

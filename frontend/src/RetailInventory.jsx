@@ -1,7 +1,8 @@
 ﻿import { useEffect, useState } from "react";
 import "./RetailInventory.css";
+import { API_ROOT } from "./api";
 
-const API = "http://localhost:5000/api/retail-inventory";
+const API = `${API_ROOT}/retail-inventory`;
 function formatDate(value) {
   if (!value) return "â€”";
 

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import "./NgoPreferences.css";
+import { API_ROOT } from "./api";
 
-const API = "http://localhost:5000/api/ngo-preferences";
+const API = `${API_ROOT}/ngo-preferences`;
 
 const initial = {
   acceptedFoodTypes: [],

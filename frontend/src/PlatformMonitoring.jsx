@@ -20,8 +20,9 @@ import {
 
 import { Button, Card, PageHeader } from "./components/UI";
 import "./PlatformMonitoring.css";
+import { API_ROOT } from "./api";
 
-const API = "http://localhost:5000/api/admin";
+const API = `${API_ROOT}/admin`;
 
 function getToken() {
   return sessionStorage.getItem("foodwiseToken");

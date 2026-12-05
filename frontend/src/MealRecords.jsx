@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import "./MealRecords.css";
+import { API_ROOT } from "./api";
 
-const API = "http://localhost:5000/api/meal-records";
+const API = `${API_ROOT}/meal-records`;
 
 const initialForm = {
   mealDate: "",

@@ -15,8 +15,9 @@ import {
 
 import { Badge, Button, Card, PageHeader } from "./components/UI";
 import "./ImpactAnalytics.css";
+import { API_ROOT } from "./api";
 
-const API = "http://localhost:5000/api/admin";
+const API = `${API_ROOT}/admin`;
 
 function getDateOffset(days) {
   const date = new Date();

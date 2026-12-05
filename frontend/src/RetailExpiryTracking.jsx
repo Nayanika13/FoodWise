@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import "./RetailExpiryTracking.css";
+import { API_ROOT } from "./api";
 
-const API = "http://localhost:5000/api/listings/mine";
+const API = `${API_ROOT}/listings/mine`;
 
 function daysLeft(expiryAt) {
   if (!expiryAt) return null;

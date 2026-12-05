@@ -8,8 +8,8 @@ import {
 
 import { Badge, Button, Card, PageHeader } from "./components/UI";
 import "./AdminDashboard.css";
-
-const API = "http://localhost:5000/api/admin";
+import { API_ROOT } from "./api";
+const API = `${API_ROOT}/admin`;
 
 function number(value) {
   return new Intl.NumberFormat("en-IN").format(value ?? 0);

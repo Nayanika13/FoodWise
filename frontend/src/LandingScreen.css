@@ -1301,10 +1301,16 @@
   font-weight: 750;
 }
 
+.fw-workflow-tabs span,
 .fw-workflow-tabs span.active {
   border-color: var(--fw-forest);
   background: var(--fw-forest);
-  color: white;
+  color: #ffffff;
+}
+
+.fw-workflow-tabs span:hover {
+  background: var(--fw-forest);
+  color: #ffffff;
 }
 
 .fw-process-card {
@@ -1692,4 +1698,60 @@
   font-weight: 900 !important;
   opacity: 1 !important;
   text-shadow: none !important;
+}
+/* Align the right hero heading with the workflow content */
+.fw-hero-right .fw-right-heading {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  align-self: stretch;
+}
+
+.fw-hero-right .fw-right-brand {
+  width: 100%;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  margin: 0;
+}
+/* Match both parts of the hero headline */
+.fw-hero-left h1 {
+  color: #efbd78 !important;
+}
+
+.fw-hero-left h1 em {
+  color: #efbd78 !important;
+}
+
+/* Align the right heading neatly with its icon */
+.fw-hero-right .fw-right-brand {
+  align-items: center !important;
+}
+
+.fw-hero-right .fw-right-brand small {
+  margin: 0 0 8px !important;
+}
+/* Align the main heading with the icon, keeping the label above */
+.fw-hero-right .fw-right-brand {
+  align-items: center !important;
+}
+
+.fw-hero-right .fw-right-brand > div {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+}
+
+.fw-hero-right .fw-right-brand small {
+  position: absolute;
+  top: -17px;
+  left: 0;
+  margin: 0 !important;
+}
+
+.fw-hero-right .fw-right-brand h2 {
+  margin: 0 !important;
+  line-height: 1.1;
 }

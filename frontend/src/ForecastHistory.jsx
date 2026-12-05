@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import "./ForecastHistory.css";
+import { API_ROOT } from "./api";
 
-const API = "http://localhost:5000/api/forecasting/history";
+const API = `${API_ROOT}/forecasting/history`;
 
 const metrics = [
   { key: "headcount", label: "People", color: "#2563eb" },
